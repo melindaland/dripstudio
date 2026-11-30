@@ -1,16 +1,16 @@
-# ─────────── macOS ───────────
+# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
 ._*
 
-# ─────────── Éditeurs ───────────
+# Éditeurs
 .vscode/
 .idea/
 *.swp
 *.sublime-*
 
-# ─────────── API Laravel ───────────
+# API Laravel 
 /api/vendor/
 /api/node_modules/
 /api/.env
@@ -25,7 +25,7 @@
 /api/storage/app/public/vetements/
 /api/storage/app/public/detourees/
 
-# ─────────── App mobile Expo ───────────
+# App mobile Expo
 /mobile/node_modules/
 /mobile/.expo/
 /mobile/dist/
@@ -36,14 +36,14 @@
 /mobile/ios/
 /mobile/android/
 
-# ─────────── Secrets & signatures ───────────
+# Secrets & signatures
 *.jks
 *.p8
 *.p12
 *.mobileprovision
 *.pem
 
-# ─────────── Logs ───────────
+# Logs
 npm-debug.*
 yarn-error.log
 *.log
