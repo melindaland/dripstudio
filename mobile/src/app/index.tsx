@@ -1,98 +1,115 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { api } from '@/services/api';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
+/** Forme d'une catégorie telle que l'API la renvoie. */
+type Categorie = {
+  id: number;
+  nom: string;
+  emplacement: string;
+  couche: number;
+  obligatoire: boolean;
+  temperatures_defaut: { min: number; max: number };
+};
+
+export default function AccueilScreen() {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const reponse = await api.get('/categories');
+      return reponse.data.data as Categorie[];
+    },
+  });
+
+  if (isLoading) {
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+      <SafeAreaView style={styles.centre}>
+        <ActivityIndicator size="large" color="#574B60" />
+        <Text style={styles.discret}>Chargement des catégories…</Text>
+      </SafeAreaView>
     );
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
+  if (isError) {
+    return (
+      <SafeAreaView style={styles.centre}>
+        <Text style={styles.erreur}>API injoignable</Text>
+        <Text style={styles.discret}>{(error as Error).message}</Text>
+        <Text style={styles.discret}>Vérifiez que php artisan serve tourne bien.</Text>
       </SafeAreaView>
-    </ThemedView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.conteneur} edges={['top']}>
+      <Text style={styles.titre}>Catégories</Text>
+      <Text style={styles.sousTitre}>{data?.length ?? 0} enregistrées</Text>
+
+      <FlatList
+        data={data}
+        keyExtractor={(item) => String(item.id)}
+        contentContainerStyle={styles.liste}
+        renderItem={({ item }) => (
+          <View style={styles.carte}>
+            <View style={styles.ligne}>
+              <Text style={styles.nom}>{item.nom}</Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeTexte}>{item.emplacement}</Text>
+              </View>
+            </View>
+            <Text style={styles.detail}>
+              {item.temperatures_defaut.min}°C à {item.temperatures_defaut.max}°C
+              {item.obligatoire ? '  ·  obligatoire' : ''}
+            </Text>
+          </View>
+        )}
+      />
+    </SafeAreaView>
   );
 }
 
+/* Couleurs issues de votre charte graphique DripStudio */
 const styles = StyleSheet.create({
-  container: {
+  conteneur: { flex: 1, backgroundColor: '#EAF0CE' },
+  centre: {
     flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#EAF0CE',
+    padding: 24,
+    gap: 8,
+  },
+  titre: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#3F334D',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  sousTitre: {
+    fontSize: 14,
+    color: '#7D8491',
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  liste: { paddingHorizontal: 20, paddingBottom: 100, gap: 10 },
+  carte: { backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, gap: 6 },
+  ligne: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'space-between',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  nom: { fontSize: 16, fontWeight: '600', color: '#3F334D', flexShrink: 1 },
+  badge: {
+    backgroundColor: '#574B60',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  badgeTexte: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  detail: { fontSize: 13, color: '#7D8491' },
+  erreur: { fontSize: 18, fontWeight: '700', color: '#574B60' },
+  discret: { fontSize: 13, color: '#7D8491', textAlign: 'center' },
 });
