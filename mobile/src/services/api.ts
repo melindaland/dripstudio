@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { create } from 'axios';
 
 /**
  * Client HTTP unique pour l'application : tous les appels à l'api passent ici.
@@ -6,7 +6,7 @@ import axios from 'axios';
 
 const baseURL = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:8000/api';
 
-export const api = axios.create({
+export const api = create({
   baseURL,
 
   timeout: 10000,
