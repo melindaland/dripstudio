@@ -19,5 +19,6 @@ Route::get('/ping', fn() => [
 
 Route::get('/categories', [CategorieController::class, 'index']);
 
+Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
 Route::post('/vetements', [VetementController::class, 'store']);

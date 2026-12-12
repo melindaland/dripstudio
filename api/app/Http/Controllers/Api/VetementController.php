@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ScanVetementService;
 
 /**
  * Gestion des vêtements du dressing.
@@ -86,5 +87,26 @@ class VetementController extends Controller
         return (new VetementResource($vetement->load(['categorie', 'images'])))
             ->response()
             ->setStatusCode(201);
+    }
+
+    /**
+     * POST /api/vetements/analyser
+     *
+     * Reçoit une photo et renvoie des valeurs préremplies pour le formulaire (on analyse seulement le vêtement)
+     */
+    public function analyser(Request $request, ScanVetementService $scan): JsonResponse
+    {
+        $request->validate([
+            'photo' => [
+                'required',
+                'file',
+                'mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif',
+                'max:8192',
+            ],
+        ]);
+        
+        return response()->json([
+            'data' => $scan->analyser($request->file('photo')),
+        ]);
     }
 }
