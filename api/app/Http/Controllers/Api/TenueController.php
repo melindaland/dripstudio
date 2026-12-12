@@ -12,6 +12,7 @@ use App\Services\TenueService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Génération et enregistrement des tenues
@@ -70,7 +71,7 @@ class TenueController extends Controller
 
         return (new TenueResource($piece))->response();
     }
-    
+
     /**
      * POST /api/tenues/generer
      *
@@ -160,5 +161,50 @@ class TenueController extends Controller
             [],
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
+    }
+
+    /**
+     * POST /api/tenues/{tenue}/porter
+     */
+    public function porter(Request $request, int $tenue): JsonResponse
+    {
+        $donnees = $request->validate([
+            'temperature_reelle' => ['nullable', 'numeric', 'between:-50,60'],
+        ]);
+
+        $date = today()->toDateString();
+
+        [$port, $nouveauPort] = DB::transaction(function () use ($tenue, $date, $donnees) {
+            $piece = Tenue::query()
+                ->where('user_id', 1)
+                ->with('vetements')
+                ->findOrFail($tenue);
+
+            $port = $piece->ports()->firstOrCreate(
+                ['date_portee' => $date],
+                ['temperature_reelle' => $donnees['temperature_reelle'] ?? null]
+            );
+
+            $nouveauPort = $port->wasRecentlyCreated;
+
+            if ($nouveauPort) {
+                foreach ($piece->vetements as $vetement) {
+                    $vetement->increment('nb_ports');
+                    $vetement->update(['derniere_fois_porte' => $date]);
+                }
+            }
+
+            return [$port, $nouveauPort];
+        });
+
+        return response()->json([
+            'data' => [
+                'id' => $port->id,
+                'tenue_id' => $tenue,
+                'date_portee' => $port->date_portee->toDateString(),
+                'temperature_reelle' => $port->temperature_reelle,
+                'nouveau_port' => $nouveauPort,
+            ],
+        ], $nouveauPort ? 201 : 200);
     }
 }

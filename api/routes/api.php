@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\VetementController;
 use App\Http\Controllers\Api\ProfilController;
 use Illuminate\Support\Facades\Route;
 
-
 /**
  * Routes de l API DripStudio
  * Toutes les routes de ce fichier sont prefixees par /api
@@ -32,6 +31,7 @@ Route::post('/tenues', [TenueController::class, 'store']);
 Route::get('/tenues', [TenueController::class, 'index']);
 Route::get('/tenues/{tenue}', [TenueController::class, 'show']);
 Route::patch('/tenues/{tenue}/favori', [TenueController::class, 'favori']);
+Route::post('/tenues/{tenue}/porter', [TenueController::class, 'porter']);
 
 Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
