@@ -27,23 +27,36 @@ class VetementController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        $filtres = $request->validate([
+            'categorie_id' => ['sometimes', 'integer', 'exists:categories,id'],
+            'emplacement' => [
+                'sometimes',
+                'string',
+                'in:haut,bas,pieds,exterieur,accessoire',
+            ],
+            'oubliees' => ['sometimes', 'boolean'],
+            'limit' => ['sometimes', 'integer', 'between:1,50'],
+        ]);
+
         $vetements = Vetement::query()
-            // Charge les catégories et les images en une seule requête,
-            // au lieu d'une requête par vêtement
             ->with(['categorie', 'images'])
-
             ->when(
-                $request->filled('categorie_id'),
-                fn($query) => $query->where('categorie_id', $request->integer('categorie_id'))
+                isset($filtres['categorie_id']),
+                fn($query) => $query->where('categorie_id', $filtres['categorie_id'])
             )
-
             ->when(
-                $request->filled('emplacement'),
-                fn($query) => $query->pourEmplacement($request->string('emplacement'))
+                isset($filtres['emplacement']),
+                fn($query) => $query->pourEmplacement($filtres['emplacement'])
             )
-
-            // Les derniers ajoutés en premier
-            ->latest()
+            ->when(
+                $filtres['oubliees'] ?? false,
+                fn($query) => $query->oubliesDabord(),
+                fn($query) => $query->latest()
+            )
+            ->when(
+                isset($filtres['limit']),
+                fn($query) => $query->limit($filtres['limit'])
+            )
             ->get();
 
         return VetementResource::collection($vetements);
