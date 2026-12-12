@@ -47,4 +47,12 @@ return [
         'url' => 'https://generativelanguage.googleapis.com/v1beta/models',
     ],
 
+    'meteo' => [
+        // Open-Meteo
+        'url' => 'https://api.open-meteo.com/v1/forecast',
+
+        // Duree de mise en cache d un releve, en secondes
+        'cache' => 1800,
+    ],
+
 ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CategorieController;
+use App\Http\Controllers\Api\MeteoController;
 use App\Http\Controllers\Api\VetementController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,7 +10,8 @@ use Illuminate\Support\Facades\Route;
  */
 
 /**
- * Route de diagnostic, pour vérifier depuis le téléphone qu'il joint bien l'ordinateur sur le réseau Wi-Fi.
+ * Route de diagnostic, pour vérifier depuis le téléphone qu'il joint
+ * bien l'ordi sur le réseau Wi-Fi
  */
 Route::get('/ping', fn() => [
     'statut'      => 'ok',
@@ -18,6 +20,9 @@ Route::get('/ping', fn() => [
 ]);
 
 Route::get('/categories', [CategorieController::class, 'index']);
+
+Route::get('/meteo', [MeteoController::class, 'index']);
+
 
 Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
