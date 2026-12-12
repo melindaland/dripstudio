@@ -1,0 +1,90 @@
+import { ActivityIndicator, Text, View } from "react-native";
+
+import type { Meteo } from "@/types/accueil";
+import { useTheme } from "@/theme/useTheme";
+import { styles } from "../styles/accueil.styles";
+
+type Props = {
+  meteo: Meteo | undefined;
+  chargement: boolean;
+  erreur: boolean;
+};
+
+export function CarteMeteo({ meteo, chargement, erreur }: Props) {
+  const { couleurs, familles, sombreActif } = useTheme();
+  const fond = sombreActif ? couleurs.surface : couleurs.texte;
+  const texte = sombreActif ? couleurs.texte : couleurs.fond;
+
+  return (
+    <View style={[styles.carteMeteo, { backgroundColor: fond }]}>
+      {chargement ? (
+        <View style={styles.etatMeteo}>
+          <ActivityIndicator color={couleurs.lime} />
+          <Text style={[styles.texteMeteo, { color: texte }]}>
+            Récupération de la météo…
+          </Text>
+        </View>
+      ) : erreur ? (
+        <View style={styles.etatMeteo}>
+          <Text style={[styles.texteMeteo, { color: texte }]}>
+            Météo indisponible. Vérifiez la localisation dans votre profil.
+          </Text>
+        </View>
+      ) : meteo ? (
+        <>
+          <View style={styles.ligneMeteo}>
+            <View style={styles.villeZone}>
+              <Text style={[styles.iconeMeteo, { color: couleurs.lime }]}>
+                {meteo.code === 0 || meteo.code === 1 ? "☀" : "☁"}
+              </Text>
+              <View>
+                <Text
+                  style={[
+                    styles.ville,
+                    { color: texte, fontFamily: familles.corpsGras },
+                  ]}
+                >
+                  {meteo.ville}
+                </Text>
+                <Text
+                  style={[
+                    styles.texteMeteo,
+                    { color: couleurs.texteSecondaire },
+                  ]}
+                >
+                  {meteo.description}
+                </Text>
+              </View>
+            </View>
+
+            <Text
+              style={[
+                styles.temperature,
+                { color: texte, fontFamily: familles.corpsTresGras },
+              ]}
+            >
+              {Math.round(meteo.temperature)}°
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.detailsMeteo,
+              { borderTopColor: couleurs.bordure },
+            ]}
+          >
+            <Text style={[styles.detailMeteo, { color: texte }]}>
+              Ressenti {Math.round(meteo.ressenti)}°
+            </Text>
+            <Text style={[styles.detailMeteo, { color: texte }]}>
+              Vent {meteo.vent} km/h
+            </Text>
+            <Text style={[styles.detailMeteo, { color: texte }]}>
+              Pluie {meteo.pluie_probabilite} %
+            </Text>
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}

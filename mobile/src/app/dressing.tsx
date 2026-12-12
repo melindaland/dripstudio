@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import LooksEnregistres from '@/features/accueil/components/LooksEnregistres';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import {
