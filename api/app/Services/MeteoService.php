@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Récupère la météo du jour auprès d'Open-Meteo
  *
- * Open-Meteo est gratuit, sans clé API et pas besoin d'inscription
+ * Open-Meteo est gratuit, sans clé API et sans inscription
  */
 class MeteoService
 {
@@ -20,7 +20,7 @@ class MeteoService
      */
     public function pour(float $latitude, float $longitude): ?array
     {
-        // Arrondi à deux décimales, soit environ un kilomètre :
+
         $lat = round($latitude, 2);
         $lon = round($longitude, 2);
 
@@ -37,8 +37,13 @@ class MeteoService
             $reponse = Http::timeout(8)->get(config('services.meteo.url'), [
                 'latitude'  => $latitude,
                 'longitude' => $longitude,
-                'current'   => 'temperature_2m,apparent_temperature,weather_code,precipitation',
-                'daily'     => 'temperature_2m_max,temperature_2m_min',
+
+                // vent, plui, neige etc
+                'current'   => 'temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m',
+
+                // température min/max et proba de pluie dans la journée
+                'daily'     => 'temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+
                 'timezone'  => 'auto',
                 'forecast_days' => 1,
             ]);
@@ -55,6 +60,13 @@ class MeteoService
                 'ressenti'        => round((float) $reponse->json('current.apparent_temperature'), 1),
                 'temperature_min' => round((float) $reponse->json('daily.temperature_2m_min.0'), 1),
                 'temperature_max' => round((float) $reponse->json('daily.temperature_2m_max.0'), 1),
+
+                // Arrondi à l'entier
+                'vent'            => (int) round((float) $reponse->json('current.wind_speed_10m')),
+
+                // Peut être absent selon la zone, d'où le repli à 0
+                'pluie_probabilite' => (int) ($reponse->json('daily.precipitation_probability_max.0') ?? 0),
+
                 'code'            => $code,
                 'description'     => $this->decrire($code),
                 'pluie'           => $this->estPluvieux($code, (float) $reponse->json('current.precipitation')),
