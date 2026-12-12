@@ -201,3 +201,5 @@ export function useCaptureVetement() {
       photoUri !== null && categorieId !== null && nom.trim().length > 0,
   };
 }
+
+export type CaptureVetementController = ReturnType<typeof useCaptureVetement>;
