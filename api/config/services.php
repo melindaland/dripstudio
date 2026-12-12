@@ -36,9 +36,15 @@ return [
     ],
 
     'gemini' => [
-        'key'   => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
-        'url'   => 'https://generativelanguage.googleapis.com/v1beta/models',
+        'key' => env('GEMINI_API_KEY'),
+
+        // Liste de modèles essayés dans l'ordre, le premier qui répond gagne, évite de devoir intervenir quand Google en retire ou en renomme un
+        'models' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('GEMINI_MODELS', 'gemini-3.5-flash-lite')),
+        ))),
+
+        'url' => 'https://generativelanguage.googleapis.com/v1beta/models',
     ],
 
 ];

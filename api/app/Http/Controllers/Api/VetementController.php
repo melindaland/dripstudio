@@ -6,21 +6,28 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreVetementRequest;
 use App\Http\Resources\VetementResource;
 use App\Models\Vetement;
+use App\Services\ScanVetementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use App\Services\ScanVetementService;
 
 /**
- * Gestion des vêtements du dressing.
+ * Gestion des vêtements du dressing
  */
 class VetementController extends Controller
 {
+    /**
+     * GET /api/vetements
+     * GET /api/vetements?categorie_id=3
+     * GET /api/vetements?emplacement=haut
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $vetements = Vetement::query()
+            // Charge les catégories et les images en une seule requête,
+            // au lieu d'une requête par vêtement
             ->with(['categorie', 'images'])
 
             ->when(
@@ -33,7 +40,7 @@ class VetementController extends Controller
                 fn($query) => $query->pourEmplacement($request->string('emplacement'))
             )
 
-            // Les derniers ajoutés en premier.
+            // Les derniers ajoutés en premier
             ->latest()
             ->get();
 
@@ -47,17 +54,18 @@ class VetementController extends Controller
      */
     public function store(StoreVetementRequest $request): JsonResponse
     {
-        // Les données sont déjà validées par StoreVetementRequest.
+        // Les données sont déjà validées par StoreVetementRequest
         $donnees = $request->validated();
 
-        // La photo est enregistrée avant la transaction
+        // La photo est enregistrée avant la transaction : écrire un fichier
+        // sur le disque n'est pas annulable par une transaction SQL
         $chemin = $request->file('photo')->store('vetements', 'public');
 
         try {
             $vetement = DB::transaction(function () use ($donnees, $chemin) {
 
                 $vetement = Vetement::create([
-                    // l'application est mono-utilisateur
+                    // L'application est mono-utilisateur pour l'instant
                     'user_id'      => 1,
                     'categorie_id' => $donnees['categorie_id'],
                     'nom'          => $donnees['nom'],
@@ -69,7 +77,7 @@ class VetementController extends Controller
                     'coupe_vent'   => $donnees['coupe_vent'] ?? false,
                 ]);
 
-                // Grâce à la relation, Laravel remplit vetement_id tout seul.
+                // Grâce à la relation, Laravel remplit vetement_id tout seul
                 $vetement->images()->create([
                     'chemin_fichier' => $chemin,
                     'type'           => 'originale',
@@ -78,12 +86,14 @@ class VetementController extends Controller
                 return $vetement;
             });
         } catch (\Throwable $e) {
-            // La base a échoué, la transaction a tout annulé.
+            // La base a échoué et la transaction a tout annulé, mais la
+            // photo est déjà sur le disque, on la supprime pour ne pas
+            // accumuler de fichiers orphelins
             Storage::disk('public')->delete($chemin);
             throw $e;
         }
 
-        // Création réussie
+        // 201 = "Created", le code correct après une création réussie
         return (new VetementResource($vetement->load(['categorie', 'images'])))
             ->response()
             ->setStatusCode(201);
@@ -92,10 +102,15 @@ class VetementController extends Controller
     /**
      * POST /api/vetements/analyser
      *
-     * Reçoit une photo et renvoie des valeurs préremplies pour le formulaire (on analyse seulement le vêtement)
+     * Reçoit une photo et renvoie des valeurs préremplies pour le
+     * formulaire. Rien n'est enregistré, on analyse seulement
      */
     public function analyser(Request $request, ScanVetementService $scan): JsonResponse
     {
+        // Le scan dépend d'un service externe, la limite par défaut
+        // de 30 secondes de PHP est trop courte
+        set_time_limit(60);
+
         $request->validate([
             'photo' => [
                 'required',
@@ -104,9 +119,14 @@ class VetementController extends Controller
                 'max:8192',
             ],
         ]);
-        
-        return response()->json([
-            'data' => $scan->analyser($request->file('photo')),
-        ]);
+
+        return response()->json(
+            ['data' => $scan->analyser($request->file('photo'))],
+            200,
+            [],
+            // Laisse les accents tels quels au lieu de les écrire \u00e9,
+            // et n'échappe pas les barres obliques des URL
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
     }
 }

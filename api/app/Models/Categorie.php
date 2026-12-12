@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Catégorie de vêtement (T-shirt, Jean, Manteau…).
+ * Catégorie de vêtement
  *
  * Référentiel fermé, alimenté par CategorieSeeder. Porte les règles de
- * composition exploitées par l'algorithme de tenues.
+ * composition exploitées par l'algorithme de tenues
  */
 class Categorie extends Model
 {
@@ -17,6 +17,7 @@ class Categorie extends Model
 
     protected $fillable = [
         'nom',
+        'description',
         'emplacement',
         'emplacement_secondaire',
         'couche',

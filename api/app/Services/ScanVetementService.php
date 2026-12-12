@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Analyse la photo d'un vêtement pour remplir le formulaire automatiqmeent
+ * Analyse la photo d'un vêtement pour remplir le formulaire tout seul
  *
  * Le travail se fait en deux temps :
  *
@@ -18,10 +18,33 @@ use Illuminate\Support\Facades\Log;
  *   2. On demande à Gemini la catégorie, le motif et un nom
  *      Si ça échoue, on garde au moins la couleur du premier temps
  *
- * La photo n'est décodée qu'une seule fois, au début
+ * Plusieurs modèles sont essayés dans l'ordre : Google en retire et en
+ * renomme régulièrement, cette liste évite d'avoir à intervenir
  */
 class ScanVetementService
 {
+    /** Délai accordé à chaque modèle, en secondes */
+    private const DELAI = 12;
+
+    /**
+     * Liste fermée des motifs
+     *
+     * Doit rester identique à celle de mobile/src/constants/motifs.ts,
+     * sinon le scan proposerait des valeurs absentes du formulaire
+     */
+    public const MOTIFS = [
+        'Uni',
+        'Rayé',
+        'À carreaux',
+        'Imprimé',
+        'Fleuri',
+        'À pois',
+        'Motif animal',
+        'Camouflage',
+        'Tie-dye',
+        'Logo',
+    ];
+
     public function analyser(UploadedFile $photo): array
     {
         $resultat = [
@@ -35,8 +58,8 @@ class ScanVetementService
 
         $image = @imagecreatefromstring(file_get_contents($photo->getRealPath()));
 
-        // Photo illisible ou format inconnu : on renvoie des champs vides
-        // plutôt que de planter.
+        // Photo illisible ou format inconnu, on renvoie des champs vides
+        // plutôt que de planter
         if ($image === false) {
             return $resultat;
         }
@@ -63,7 +86,8 @@ class ScanVetementService
      * regarde que le milieu de l'image : le vêtement y est cadré, les
      * bords sont surtout du fond
      *
-     * Les pixels presque blancs ou presque noirs sont ignorés
+     * Les pixels presque blancs ou presque noirs sont ignorés, ce sont
+     * en général le fond ou les ombres, pas le tissu
      */
     private function couleurDominante(\GdImage $image): ?string
     {
@@ -84,8 +108,7 @@ class ScanVetementService
                 $bleu  = $pixel & 0xFF;
 
                 // On arrondit les teintes proches pour qu'elles comptent
-                // ensemble : sinon chaque pixel serait unique et aucune
-                // couleur ne ressortirait.
+                // ensemble, sinon chaque pixel serait unique
                 $teinte = intdiv($rouge, 32) . '-' . intdiv($vert, 32) . '-' . intdiv($bleu, 32);
 
                 $toutesLesCouleurs[$teinte] = ($toutesLesCouleurs[$teinte] ?? 0) + 1;
@@ -111,7 +134,7 @@ class ScanVetementService
         arsort($retenues);
         [$rouge, $vert, $bleu] = explode('-', array_key_first($retenues));
 
-        // On ajoute 16 pour tomber au milieu de la teinte arrondie.
+        // On ajoute 16 pour tomber au milieu de la teinte arrondie
         return sprintf(
             '#%02X%02X%02X',
             min(255, $rouge * 32 + 16),
@@ -123,10 +146,10 @@ class ScanVetementService
     // ══════════════════ 2. La reconnaissance ══════════════════
 
     /**
-     * Prépare une version légère de la photo pour l'envoi.
+     * Prépare une version légère de la photo pour l'envoi
      *
      * Gemini reconnaît un vêtement tout aussi bien à 768 pixels qu'à
-     * 4000, et l'envoi est bien plus rapide.
+     * 4000, et l'envoi est bien plus rapide
      */
     private function imageReduite(\GdImage $image): string
     {
@@ -151,7 +174,7 @@ class ScanVetementService
         imagejpeg($aEnvoyer, null, 85);
         $binaire = ob_get_clean();
 
-        // On ne détruit que la copie : l'image d'origine sert encore.
+        // On ne détruit que notre copie, l'image d'origine sert encore
         if ($copie !== null && $copie !== false) {
             imagedestroy($copie);
         }
@@ -160,10 +183,7 @@ class ScanVetementService
     }
 
     /**
-     * Envoie la photo à Gemini et lit sa réponse
-     *
-     * Renvoie null dès que quelque chose se passe mal, quelle qu'en soit
-     * la raison. On garde alors la couleur calculée en premier.
+     * Essaie chaque modèle de la liste jusqu'à ce que l'un réponde
      */
     private function reconnaitre(\GdImage $image): ?array
     {
@@ -173,32 +193,60 @@ class ScanVetementService
             return null;
         }
 
-        // On donne à Gemini la liste des catégories de notre base : il est
-        // obligé de choisir dedans, donc il répond toujours avec un nom
-        // qui existe ici
-        $categories = Categorie::orderBy('nom')->pluck('nom')->all();
+        $categories = Categorie::orderBy('nom')->get(['nom', 'description']);
+        $imageEncodee = $this->imageReduite($image);
+
+        foreach (config('services.gemini.models') as $modele) {
+            $donnees = $this->interroger($cle, $modele, $imageEncodee, $categories);
+
+            if ($donnees !== null) {
+                Log::info('Scan Gemini : reussi', ['modele' => $modele]);
+                return $this->mettreEnForme($donnees);
+            }
+        }
+
+        Log::warning('Scan Gemini : aucun modele n a repondu');
+        return null;
+    }
+
+    /**
+     * Un seul appel, vers un seul modèle
+     *
+     * On envoie la définition de chaque catégorie en plus de son nom :
+     * sans cela le modèle devait deviner ce que « Cardigan » signifie
+     * chez nous, et confondait les catégories voisines
+     */
+    private function interroger(
+        string $cle,
+        string $modele,
+        string $imageEncodee,
+        $categories,
+    ): ?array {
+        $definitions = $categories
+            ->map(fn($c) => "- {$c->nom} : {$c->description}")
+            ->implode("\n");
+
+        $noms = $categories->pluck('nom')->all();
 
         $consigne = <<<TEXTE
             Tu analyses la photo d'un vêtement pour une application de garde-robe.
 
-            - categorie : choisis exactement une valeur de la liste autorisée.
-            - motif : uni, rayé, à carreaux, imprimé, à pois, ou autre.
+            Choisis la catégorie dans cette liste, en te fiant aux définitions :
+
+            {$definitions}
+
+            Règles :
+            - categorie : exactement une valeur de la liste ci-dessus.
+            - motif : exactement une valeur de la liste autorisée.
             - couleur_hex : la couleur dominante du VÊTEMENT, jamais celle du fond.
-              Ignore les reflets et les brillances : donne la couleur du tissu.
+              Ignore les reflets et les brillances, donne la couleur du tissu.
             - nom_suggere : un nom court et descriptif en français, 3 mots maximum.
             TEXTE;
 
-        $url = sprintf(
-            '%s/%s:generateContent',
-            config('services.gemini.url'),
-            config('services.gemini.model'),
-        );
+        $url = sprintf('%s/%s:generateContent', config('services.gemini.url'), $modele);
 
         try {
-            // Le service de Google est parfois momentanément surchargé :
-            // on réessaie deux fois avant d'abandonner
-            $reponse = Http::timeout(30)
-                ->retry(2, 1500, throw: false)
+            $reponse = Http::timeout(self::DELAI)
                 ->withQueryParameters(['key' => $cle])
                 ->post($url, [
                     'contents' => [[
@@ -206,24 +254,20 @@ class ScanVetementService
                             ['text' => $consigne],
                             ['inline_data' => [
                                 'mime_type' => 'image/jpeg',
-                                'data'      => $this->imageReduite($image),
+                                'data'      => $imageEncodee,
                             ]],
                         ],
                     ]],
+
+                    // Pas de thinkingConfig : les modèles "lite" le refusent
+                    // avec une erreur 400, sans gain de vitesse mesurable
                     'generationConfig' => [
-                        // Oblige Gemini à répondre en JSON, avec exactement
-                        // les quatre champs décrits plus bas
                         'responseMimeType' => 'application/json',
-
-                        // Empêche Gemini de longuement réfléchir avant de
-                        // répondre : inutile pour reconnaître un vêtement.
-                        'thinkingConfig' => ['thinkingBudget' => 0],
-
                         'responseSchema' => [
                             'type' => 'OBJECT',
                             'properties' => [
-                                'categorie'   => ['type' => 'STRING', 'enum' => $categories],
-                                'motif'       => ['type' => 'STRING'],
+                                'categorie'   => ['type' => 'STRING', 'enum' => $noms],
+                                'motif'       => ['type' => 'STRING', 'enum' => self::MOTIFS],
                                 'couleur_hex' => ['type' => 'STRING'],
                                 'nom_suggere' => ['type' => 'STRING'],
                             ],
@@ -233,9 +277,10 @@ class ScanVetementService
                 ]);
 
             if ($reponse->failed()) {
-                Log::warning('Scan Gemini : réponse en échec', [
+                Log::warning('Scan Gemini : modele en echec', [
+                    'modele' => $modele,
                     'statut' => $reponse->status(),
-                    'corps'  => $reponse->body(),
+                    'corps'  => mb_substr($reponse->body(), 0, 400),
                 ]);
                 return null;
             }
@@ -245,35 +290,44 @@ class ScanVetementService
                 true,
             );
 
-            if (! is_array($donnees) || ! isset($donnees['categorie'])) {
-                Log::warning('Scan Gemini : réponse inexploitable');
-                return null;
-            }
-
-            // On retrouve l'identifiant de la catégorie dans notre base
-            // à partir du nom renvoyé.
-            $categorie = Categorie::where('nom', $donnees['categorie'])->first();
-
-            $sortie = [
-                'categorie_id' => $categorie?->id,
-                'categorie'    => $categorie?->nom,
-                'motif'        => $donnees['motif'] ?? null,
-                'nom_suggere'  => $donnees['nom_suggere'] ?? null,
-            ];
-
-            // On ne retient la couleur de Gemini que si elle est bien
-            // écrite. Sinon on garde celle calculée sur les pixels.
-            if (
-                isset($donnees['couleur_hex'])
-                && preg_match('/^#[0-9A-Fa-f]{6}$/', $donnees['couleur_hex'])
-            ) {
-                $sortie['couleur_hex'] = strtoupper($donnees['couleur_hex']);
-            }
-
-            return $sortie;
+            return (is_array($donnees) && isset($donnees['categorie'])) ? $donnees : null;
         } catch (\Throwable $e) {
-            Log::warning('Scan Gemini : erreur', ['message' => $e->getMessage()]);
+            Log::warning('Scan Gemini : modele injoignable', [
+                'modele'  => $modele,
+                'message' => $e->getMessage(),
+            ]);
             return null;
         }
+    }
+
+    /**
+     * Traduit la réponse brute en valeurs utilisables par le formulaire
+     */
+    private function mettreEnForme(array $donnees): array
+    {
+        $categorie = Categorie::where('nom', $donnees['categorie'])->first();
+
+        $sortie = [
+            'categorie_id' => $categorie?->id,
+            'categorie'    => $categorie?->nom,
+            'nom_suggere'  => $donnees['nom_suggere'] ?? null,
+            'motif'        => null,
+        ];
+
+        // On n'accepte le motif que s'il figure dans la liste fermée
+        if (isset($donnees['motif']) && in_array($donnees['motif'], self::MOTIFS, true)) {
+            $sortie['motif'] = $donnees['motif'];
+        }
+
+        // On ne retient la couleur du modèle que si elle est bien écrite,
+        // sinon on garde celle calculée sur les pixels
+        if (
+            isset($donnees['couleur_hex'])
+            && preg_match('/^#[0-9A-Fa-f]{6}$/', $donnees['couleur_hex'])
+        ) {
+            $sortie['couleur_hex'] = strtoupper($donnees['couleur_hex']);
+        }
+
+        return $sortie;
     }
 }
