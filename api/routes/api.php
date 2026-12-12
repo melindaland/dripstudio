@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\CategorieController;
 use App\Http\Controllers\Api\MeteoController;
 use App\Http\Controllers\Api\TenueController;
 use App\Http\Controllers\Api\VetementController;
+use App\Http\Controllers\Api\ProfilController;
 use Illuminate\Support\Facades\Route;
+
 
 /**
  * Routes de l API DripStudio
@@ -37,3 +39,6 @@ Route::post('/vetements', [VetementController::class, 'store']);
 Route::get('/vetements/{vetement}', [VetementController::class, 'show']);
 Route::patch('/vetements/{vetement}', [VetementController::class, 'update']);
 Route::delete('/vetements/{vetement}', [VetementController::class, 'destroy']);
+
+Route::get('/profil', [ProfilController::class, 'show']);
+Route::patch('/profil', [ProfilController::class, 'update']);
