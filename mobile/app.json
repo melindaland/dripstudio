@@ -41,6 +41,12 @@
           "cameraPermission": "DripStudio utilise l'appareil photo pour numériser vos vêtements."
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "DripStudio utilise votre position pour afficher la météo et proposer une tenue adaptée."
+        }
+      ],
       "expo-font",
       "expo-status-bar"
     ],
