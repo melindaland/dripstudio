@@ -31,3 +31,5 @@ Route::post('/tenues', [TenueController::class, 'store']);
 Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
 Route::post('/vetements', [VetementController::class, 'store']);
+Route::get('/vetements/{vetement}', [VetementController::class, 'show']);
+Route::patch('/vetements/{vetement}', [VetementController::class, 'update']);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreVetementRequest;
+use App\Http\Requests\UpdateVetementRequest;
 use App\Http\Resources\VetementResource;
 use App\Models\Vetement;
 use App\Services\ScanVetementService;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+
 
 /**
  * Gestion des vêtements du dressing
@@ -47,6 +49,81 @@ class VetementController extends Controller
         return VetementResource::collection($vetements);
     }
 
+    /**
+     * GET /api/vetements/{vetement}
+     */
+    public function show(int $vetement): JsonResponse
+    {
+        $piece = Vetement::query()
+            ->where('user_id', 1)
+            ->with(['categorie', 'images'])
+            ->findOrFail($vetement);
+
+        return (new VetementResource($piece))->response();
+    }
+
+    /**
+     * PATCH /api/vetements/{vetement}
+     */
+    public function update(UpdateVetementRequest $request, int $vetement): JsonResponse
+    {
+        $piece = Vetement::query()
+            ->where('user_id', 1)
+            ->with(['images'])
+            ->findOrFail($vetement);
+
+        $donnees = $request->validated();
+        $nouveauChemin = $request->hasFile('photo')
+            ? $request->file('photo')->store('vetements', 'public')
+            : null;
+
+        try {
+            [$piece, $anciensChemins] = DB::transaction(function () use ($piece, $donnees, $nouveauChemin) {
+                $champs = collect($donnees)->except('photo')->all();
+
+                if ($champs !== []) {
+                    $piece->fill($champs);
+                    $piece->save();
+                }
+
+                $anciensChemins = [];
+
+                if ($nouveauChemin !== null) {
+                    $anciensChemins = $piece->images()
+                        ->where('type', 'originale')
+                        ->pluck('chemin_fichier')
+                        ->all();
+
+                    $piece->images()
+                        ->where('type', 'originale')
+                        ->delete();
+
+                    $piece->images()->create([
+                        'chemin_fichier' => $nouveauChemin,
+                        'type' => 'originale',
+                    ]);
+                }
+
+                return [
+                    $piece->load(['categorie', 'images']),
+                    $anciensChemins,
+                ];
+            });
+        } catch (\Throwable $e) {
+            if ($nouveauChemin !== null) {
+                Storage::disk('public')->delete($nouveauChemin);
+            }
+
+            throw $e;
+        }
+
+        foreach ($anciensChemins as $ancienChemin) {
+            Storage::disk('public')->delete($ancienChemin);
+        }
+
+        return (new VetementResource($piece))->response();
+    }
+    
     /**
      * POST /api/vetements
      *
