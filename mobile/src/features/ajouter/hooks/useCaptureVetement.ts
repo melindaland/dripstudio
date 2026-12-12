@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Alert } from "react-native";
 
 import { api } from "@/services/api";
-import type { Analyse, Categorie } from "@/types/dripstudio";
+import { analyserVetement, enregistrerVetement } from "@/features/ajouter/services/captureVetementApi";
+import type { Categorie } from "@/types/dripstudio";
 
 const OPTIONS_PHOTO: ImagePicker.ImagePickerOptions = {
   mediaTypes: ["images"],
@@ -56,26 +57,11 @@ export function useCaptureVetement() {
     setSourceScan(null);
   }
 
-  /** Construit l'objet fichier attendu par React Native */
-  function fichierPhoto(uri: string, nomFichier: string) {
-    return { uri, name: nomFichier, type: "image/jpeg" } as any;
-  }
 
   // ═══════════ Le scan, lancé dès qu'une photo est choisie ═══════════
 
   const scan = useMutation({
-    mutationFn: async (uri: string) => {
-      const donnees = new FormData();
-      donnees.append("photo", fichierPhoto(uri, "scan.jpg"));
-
-      const reponse = await api.post("/vetements/analyser", donnees, {
-        headers: { "Content-Type": "multipart/form-data" },
-        // Le scan interroge un service externe et met 10 à 25 secondes
-        // Les 10 secondes par défaut du client coupaient trop tôt
-        timeout: 45000,
-      });
-      return reponse.data.data as Analyse;
-    },
+    mutationFn: analyserVetement,
 
     onSuccess: (analyse) => {
       setSourceScan(analyse.source);
@@ -141,22 +127,16 @@ export function useCaptureVetement() {
   // ═════════════════════ L'enregistrement final ═════════════════════
 
   const envoi = useMutation({
-    mutationFn: async () => {
-      const donnees = new FormData();
-      donnees.append("photo", fichierPhoto(photoUri!, "vetement.jpg"));
-      donnees.append("categorie_id", String(categorieId));
-      donnees.append("nom", nom.trim());
-      if (couleurHex) donnees.append("couleur_hex", couleurHex);
-      if (motif.trim()) donnees.append("motif", motif.trim());
-      donnees.append("temp_min", tempMin);
-      donnees.append("temp_max", tempMax);
-
-      const reponse = await api.post("/vetements", donnees, {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 30000,
-      });
-      return reponse.data.data;
-    },
+    mutationFn: async () =>
+      enregistrerVetement({
+        photoUri: photoUri!,
+        categorieId: categorieId!,
+        nom,
+        couleurHex,
+        motif,
+        tempMin,
+        tempMax,
+      }),
 
     onSuccess: () => {
       // Signale que la liste des vêtements est périmée
