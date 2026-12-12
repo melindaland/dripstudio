@@ -41,7 +41,8 @@
           "cameraPermission": "DripStudio utilise l'appareil photo pour numériser vos vêtements."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
