@@ -1,0 +1,18 @@
+export type Filtre = 'tous' | 'haut' | 'bas' | 'oubliees';
+
+export type Vetement = {
+  id: number;
+  nom: string;
+  couleur_hex: string | null;
+  motif: string | null;
+  photo_url: string | null;
+  categorie: {
+    nom: string;
+    emplacement: string;
+  } | null;
+  usage: {
+    nb_ports: number;
+    derniere_fois_porte: string | null;
+    jamais_porte: boolean;
+  };
+};
