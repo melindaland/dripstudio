@@ -40,7 +40,8 @@
           "photosPermission": "DripStudio accède à vos photos pour ajouter des vêtements à votre dressing.",
           "cameraPermission": "DripStudio utilise l'appareil photo pour numériser vos vêtements."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

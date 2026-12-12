@@ -2,16 +2,18 @@
 
 use App\Http\Controllers\Api\CategorieController;
 use App\Http\Controllers\Api\MeteoController;
+use App\Http\Controllers\Api\TenueController;
 use App\Http\Controllers\Api\VetementController;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Routes de l'API DripStudio
+ * Routes de l API DripStudio
+ * Toutes les routes de ce fichier sont prefixees par /api
  */
 
 /**
- * Route de diagnostic, pour vérifier depuis le téléphone qu'il joint
- * bien l'ordi sur le réseau Wi-Fi
+ * Route de diagnostic, pour verifier depuis le telephone qu il joint
+ * bien l ordi sur le reseau Wi-Fi
  */
 Route::get('/ping', fn() => [
     'statut'      => 'ok',
@@ -23,6 +25,8 @@ Route::get('/categories', [CategorieController::class, 'index']);
 
 Route::get('/meteo', [MeteoController::class, 'index']);
 
+Route::post('/tenues/generer', [TenueController::class, 'generer']);
+Route::post('/tenues', [TenueController::class, 'store']);
 
 Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
