@@ -27,6 +27,9 @@ Route::get('/meteo', [MeteoController::class, 'index']);
 
 Route::post('/tenues/generer', [TenueController::class, 'generer']);
 Route::post('/tenues', [TenueController::class, 'store']);
+Route::get('/tenues', [TenueController::class, 'index']);
+Route::get('/tenues/{tenue}', [TenueController::class, 'show']);
+Route::patch('/tenues/{tenue}/favori', [TenueController::class, 'favori']);
 
 Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
 Route::get('/vetements',  [VetementController::class, 'index']);
