@@ -95,16 +95,6 @@ export const styles = StyleSheet.create({
   },
   boutonSecondaireTexte: { color: "#574B60", fontSize: 15, fontWeight: "600" },
 
-  ligneLabel: { flexDirection: "row", alignItems: "center", gap: 10 },
-  apercuCouleur: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: "#7D8491",
-    marginTop: 16,
-  },
-
   label: {
     fontSize: 15,
     fontWeight: "600",
@@ -114,7 +104,9 @@ export const styles = StyleSheet.create({
   },
   miniLabel: { fontSize: 12, color: "#7D8491", marginBottom: 4 },
 
+  // Pastilles, utilisées pour les catégories et pour les motifs
   pastilles: { gap: 8, paddingRight: 20 },
+  pastillesEnGrille: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pastille: {
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 14,
@@ -134,15 +126,19 @@ export const styles = StyleSheet.create({
     color: "#3F334D",
   },
 
-  couleurs: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  couleur: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  // Couleurs : une pastille et son nom dessous
+  couleurs: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  couleurItem: { width: 62, alignItems: "center", gap: 4 },
+  couleurRond: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     borderWidth: 1,
     borderColor: "#C0C5C1",
   },
-  couleurActive: { borderWidth: 3, borderColor: "#3F334D" },
+  couleurRondActif: { borderWidth: 3, borderColor: "#3F334D" },
+  couleurNom: { fontSize: 10.5, color: "#7D8491", textAlign: "center" },
+  couleurNomActif: { color: "#3F334D", fontWeight: "700" },
 
   ligneTemp: { flexDirection: "row", gap: 12 },
   champTempZone: { flex: 1 },

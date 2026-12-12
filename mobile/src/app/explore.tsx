@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COULEURS } from '@/constants/couleurs';
+import { MOTIFS } from '@/constants/motifs';
 import { useCaptureVetement } from '@/hooks/useCaptureVetement';
 import { styles } from '@/styles/capture';
 
@@ -23,6 +24,16 @@ const CONSEILS = [
 
 export default function CaptureScreen() {
   const c = useCaptureVetement();
+
+  // Le scan renvoie souvent une teinte absente de la palette, comme
+  // #26262A. On l'ajoute en tête pour qu'elle soit visible et choisie,
+  // au lieu de n'apparaître nulle part
+  const couleurDetectee =
+    c.couleurHex && !COULEURS.some((col) => col.hex === c.couleurHex)
+      ? { nom: 'Détectée', hex: c.couleurHex }
+      : null;
+
+  const palette = couleurDetectee ? [couleurDetectee, ...COULEURS] : COULEURS;
 
   return (
     <SafeAreaView style={styles.conteneur} edges={['top']}>
@@ -128,34 +139,46 @@ export default function CaptureScreen() {
 
         {/* ═══ Motif ═══ */}
         <Text style={styles.label}>Motif</Text>
-        <TextInput
-          style={styles.champ}
-          value={c.motif}
-          onChangeText={c.setMotif}
-          placeholder="uni, rayé, imprimé…"
-          placeholderTextColor="#C0C5C1"
-          maxLength={50}
-        />
+        <View style={styles.pastillesEnGrille}>
+          {MOTIFS.map((unMotif) => {
+            const choisi = unMotif === c.motif;
+            return (
+              <Pressable
+                key={unMotif}
+                // Toucher un motif déjà choisi le désélectionne
+                onPress={() => c.setMotif(choisi ? '' : unMotif)}
+                style={[styles.pastille, choisi && styles.pastilleActive]}>
+                <Text style={[styles.pastilleTexte, choisi && styles.pastilleTexteActive]}>
+                  {unMotif}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         {/* ═══ Couleur ═══ */}
-        <View style={styles.ligneLabel}>
-          <Text style={styles.label}>Couleur dominante</Text>
-          {c.couleurHex && (
-            <View style={[styles.apercuCouleur, { backgroundColor: c.couleurHex }]} />
-          )}
-        </View>
+        <Text style={styles.label}>Couleur dominante</Text>
         <View style={styles.couleurs}>
-          {COULEURS.map((couleur) => (
-            <Pressable
-              key={couleur.hex}
-              onPress={() => c.setCouleurHex(couleur.hex)}
-              style={[
-                styles.couleur,
-                { backgroundColor: couleur.hex },
-                c.couleurHex === couleur.hex && styles.couleurActive,
-              ]}
-            />
-          ))}
+          {palette.map((couleur) => {
+            const choisie = couleur.hex === c.couleurHex;
+            return (
+              <Pressable
+                key={couleur.hex}
+                onPress={() => c.setCouleurHex(couleur.hex)}
+                style={styles.couleurItem}>
+                <View
+                  style={[
+                    styles.couleurRond,
+                    { backgroundColor: couleur.hex },
+                    choisie && styles.couleurRondActif,
+                  ]}
+                />
+                <Text style={[styles.couleurNom, choisie && styles.couleurNomActif]}>
+                  {couleur.nom}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {/* ═══ Températures ═══ */}
