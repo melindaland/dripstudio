@@ -33,3 +33,4 @@ Route::get('/vetements',  [VetementController::class, 'index']);
 Route::post('/vetements', [VetementController::class, 'store']);
 Route::get('/vetements/{vetement}', [VetementController::class, 'show']);
 Route::patch('/vetements/{vetement}', [VetementController::class, 'update']);
+Route::delete('/vetements/{vetement}', [VetementController::class, 'destroy']);

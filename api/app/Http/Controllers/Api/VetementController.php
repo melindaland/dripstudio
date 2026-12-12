@@ -123,7 +123,23 @@ class VetementController extends Controller
 
         return (new VetementResource($piece))->response();
     }
-    
+
+    /**
+     * DELETE /api/vetements/{vetement}
+     */
+    public function destroy(int $vetement): JsonResponse
+    {
+        $piece = Vetement::query()
+            ->where('user_id', 1)
+            ->findOrFail($vetement);
+
+        $piece->delete();
+
+        return response()->json([
+            'message' => 'Vêtement retiré du dressing.',
+        ]);
+    }
+
     /**
      * POST /api/vetements
      *
