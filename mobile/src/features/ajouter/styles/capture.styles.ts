@@ -24,7 +24,7 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
       borderBottomRightRadius: 24,
       overflow: "hidden",
     },
-    photo: { ...StyleSheet.absoluteFillObject },
+    photo: { ...StyleSheet.absoluteFill },
     entetePhoto: {
       flexDirection: "row",
       alignItems: "center",
@@ -107,7 +107,7 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
       backgroundColor: couleurs.surface,
     },
     voile: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       alignItems: "center",
       justifyContent: "center",
       gap: 8,

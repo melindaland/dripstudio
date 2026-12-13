@@ -51,7 +51,7 @@ export function PhotoCaptureSection({ capture }: Props) {
               strokeWidth={1.7}
             />
             <Text style={styles.instructionPhoto}>
-              Votre photo apparaîtra ici
+              Capturer ou choisir une photo.
             </Text>
           </View>
         )}
