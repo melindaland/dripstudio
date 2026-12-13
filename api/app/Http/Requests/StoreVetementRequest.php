@@ -41,6 +41,10 @@ class StoreVetementRequest extends FormRequest
                 'mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif',
                 'max:8192',
             ],
+            /**
+             * Jeton renvoyé par /vetements/analyser lors du detourage de la photo
+             */
+            'jeton_detourage' => ['nullable', 'string', 'alpha_num', 'size:40'],
         ];
     }
 
@@ -60,4 +64,5 @@ class StoreVetementRequest extends FormRequest
             'photo.max'             => 'La photo ne doit pas dépasser 8 Mo.',
         ];
     }
+    
 }

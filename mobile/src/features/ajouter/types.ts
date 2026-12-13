@@ -5,6 +5,16 @@ export type Categorie = {
   temperatures_defaut: { min: number; max: number };
 };
 
+/**
+ * Résultat du détourage, renvoyé avec l'analyse
+ * jeton sert à réclamer le PNG au moment de l'enregistrement
+ */
+export type Detourage = {
+  reussi: boolean;
+  url: string | null;
+  jeton: string | null;
+};
+
 /** Ce que renvoie POST /api/vetements/analyser */
 export type Analyse = {
   couleur_hex: string | null;
@@ -12,5 +22,6 @@ export type Analyse = {
   categorie: string | null;
   motif: string | null;
   nom_suggere: string | null;
-  source: 'ia' | 'couleur';
+  source: "ia" | "couleur";
+  detourage: Detourage;
 };

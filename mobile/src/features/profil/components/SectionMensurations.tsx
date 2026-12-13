@@ -1,7 +1,32 @@
-import { Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { SelecteurProfil, type OptionSelecteur } from "@/features/profil/components/SelecteurProfil";
 import { useTheme } from "@/theme/useTheme";
 import { creerStylesProfil } from "../styles/profil.styles";
+
+const OPTIONS_HAUT: OptionSelecteur[] = [
+  { valeur: "", libelle: "Non renseigné" },
+  ...["XS", "S", "M", "L", "XL", "XXL"].map((taille) => ({
+    valeur: taille,
+    libelle: taille,
+  })),
+];
+
+const OPTIONS_BAS: OptionSelecteur[] = [
+  { valeur: "", libelle: "Non renseigné" },
+  ...[34, 36, 38, 40, 42, 44, 46, 48, 50, 52].map((taille) => ({
+    valeur: String(taille),
+    libelle: String(taille),
+  })),
+];
+
+const OPTIONS_POINTURE: OptionSelecteur[] = [
+  { valeur: "", libelle: "Non renseigné" },
+  ...Array.from({ length: 12 }, (_, index) => String(index + 35)).map((taille) => ({
+    valeur: taille,
+    libelle: taille,
+  })),
+];
 
 type Props = {
   haut: string;
@@ -27,45 +52,10 @@ export function SectionMensurations({
     <View style={styles.sectionProfil}>
       <Text style={[styles.titreSectionProfil, { fontFamily: familles.titre }]}>Mensurations</Text>
       <View style={styles.grilleMensurations}>
-        <ChampMensuration label="Hauts" value={haut} placeholder="38 / M" onChangeText={onChangeHaut} />
-        <ChampMensuration label="Bas" value={bas} placeholder="38 / M" onChangeText={onChangeBas} />
-        <ChampMensuration
-          label="Pointure"
-          value={pointure}
-          placeholder="39"
-          onChangeText={onChangePointure}
-          keyboardType="number-pad"
-        />
+        <SelecteurProfil label="Hauts" valeur={haut} options={OPTIONS_HAUT} onChange={onChangeHaut} />
+        <SelecteurProfil label="Bas" valeur={bas} options={OPTIONS_BAS} onChange={onChangeBas} />
+        <SelecteurProfil label="Pointure" valeur={pointure} options={OPTIONS_POINTURE} onChange={onChangePointure} />
       </View>
-    </View>
-  );
-}
-
-type ChampProps = {
-  label: string;
-  value: string;
-  placeholder: string;
-  onChangeText: (valeur: string) => void;
-  keyboardType?: "default" | "number-pad";
-};
-
-function ChampMensuration({ label, value, placeholder, onChangeText, keyboardType = "default" }: ChampProps) {
-  const { couleurs, familles } = useTheme();
-  const styles = creerStylesProfil(couleurs, familles);
-
-  return (
-    <View style={styles.champMensuration}>
-      <Text style={[styles.libelleMensuration, { color: couleurs.texteSecondaire, fontFamily: familles.corpsGras }]}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={couleurs.ongletInactif}
-        keyboardType={keyboardType}
-        maxLength={10}
-        style={[styles.saisieMensuration, { color: couleurs.texte, backgroundColor: couleurs.surface, borderColor: couleurs.bordure, fontFamily: familles.corps }]}
-      />
     </View>
   );
 }

@@ -4,8 +4,11 @@ import { useState } from "react";
 import { Alert } from "react-native";
 
 import { api } from "@/services/api";
-import { analyserVetement, enregistrerVetement } from "@/features/ajouter/services/captureVetementApi";
-import type { Categorie } from "@/features/ajouter/types";
+import {
+  analyserVetement,
+  enregistrerVetement,
+} from "@/features/ajouter/services/captureVetementApi";
+import type { Categorie, Detourage } from "@/features/ajouter/types";
 
 const OPTIONS_PHOTO: ImagePicker.ImagePickerOptions = {
   mediaTypes: ["images"],
@@ -29,6 +32,7 @@ export function useCaptureVetement() {
   const [tempMin, setTempMin] = useState("");
   const [tempMax, setTempMax] = useState("");
   const [sourceScan, setSourceScan] = useState<"ia" | "couleur" | null>(null);
+  const [detourage, setDetourage] = useState<Detourage | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -55,8 +59,8 @@ export function useCaptureVetement() {
     setTempMin("");
     setTempMax("");
     setSourceScan(null);
+    setDetourage(null);
   }
-
 
   // ═══════════ Le scan, lancé dès qu'une photo est choisie ═══════════
 
@@ -65,6 +69,7 @@ export function useCaptureVetement() {
 
     onSuccess: (analyse) => {
       setSourceScan(analyse.source);
+      setDetourage(analyse.detourage);
 
       // La catégorie en premier, car elle pose aussi les températures
       if (analyse.categorie_id) {
@@ -80,6 +85,7 @@ export function useCaptureVetement() {
     // Un scan raté ne bloque pas la saisie, mais on le dit
     onError: (erreur: any) => {
       setSourceScan(null);
+      setDetourage(null);
       const detail = erreur.response
         ? `Le serveur a répondu ${erreur.response.status}`
         : erreur.message;
@@ -92,6 +98,18 @@ export function useCaptureVetement() {
 
   // ═══════════════════════ Les deux sources ═══════════════════════
 
+  /**
+   * Une nouvelle photo rend l'ancien détourage caduc
+   *
+   * Sans cette remise à zéro, on enregistrerait le détourage de la
+   * photo précédente avec la nouvelle photo
+   */
+  function utiliserPhoto(uri: string) {
+    setPhotoUri(uri);
+    setDetourage(null);
+    scan.mutate(uri);
+  }
+
   async function prendrePhoto() {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
@@ -103,8 +121,7 @@ export function useCaptureVetement() {
     }
     const resultat = await ImagePicker.launchCameraAsync(OPTIONS_PHOTO);
     if (!resultat.canceled) {
-      setPhotoUri(resultat.assets[0].uri);
-      scan.mutate(resultat.assets[0].uri);
+      utiliserPhoto(resultat.assets[0].uri);
     }
   }
 
@@ -119,8 +136,7 @@ export function useCaptureVetement() {
     }
     const resultat = await ImagePicker.launchImageLibraryAsync(OPTIONS_PHOTO);
     if (!resultat.canceled) {
-      setPhotoUri(resultat.assets[0].uri);
-      scan.mutate(resultat.assets[0].uri);
+      utiliserPhoto(resultat.assets[0].uri);
     }
   }
 
@@ -136,6 +152,7 @@ export function useCaptureVetement() {
         motif,
         tempMin,
         tempMax,
+        jetonDetourage: detourage?.jeton ?? null,
       }),
 
     onSuccess: () => {
@@ -165,6 +182,7 @@ export function useCaptureVetement() {
     tempMin,
     tempMax,
     sourceScan,
+    detourage,
     setNom,
     setMotif,
     setCouleurHex,
@@ -177,8 +195,18 @@ export function useCaptureVetement() {
     enregistrer: () => envoi.mutate(),
     scanEnCours: scan.isPending,
     envoiEnCours: envoi.isPending,
+
+    /**
+     * Le détourage réussi est une condition d'enregistrement
+     *
+     * Aucun vêtement n'entre dans le dressing sans sa version
+     * détourée : si elle échoue, il faut reprendre la photo
+     */
     formulaireComplet:
-      photoUri !== null && categorieId !== null && nom.trim().length > 0,
+      photoUri !== null &&
+      categorieId !== null &&
+      nom.trim().length > 0 &&
+      detourage?.reussi === true,
   };
 }
 

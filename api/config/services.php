@@ -55,4 +55,12 @@ return [
         'cache' => 1800,
     ],
 
+    'detourage' => [
+        'url'   => env('REMBG_URL', 'http://127.0.0.1:7001/api/remove'),
+        'model' => env('REMBG_MODEL', 'u2net'),
+        // image trop grande, le service plante, donc on la redimensionne
+        'largeur_max' => 1024,
+        // Le service tourne en local, 20 secondes couvrent largement
+        'timeout' => 20,
+    ],
 ];

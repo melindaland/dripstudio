@@ -7,12 +7,14 @@ use App\Http\Requests\StoreVetementRequest;
 use App\Http\Requests\UpdateVetementRequest;
 use App\Http\Resources\VetementResource;
 use App\Models\Vetement;
+use App\Services\DetourageService;
 use App\Services\ScanVetementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 
 /**
@@ -20,11 +22,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class VetementController extends Controller
 {
-    /**
-     * GET /api/vetements
-     * GET /api/vetements?categorie_id=3
-     * GET /api/vetements?emplacement=haut
-     */
+    /** Dossier des détourages en attente de validation */
+    private const DOSSIER_TEMPORAIRE = 'detourages-temp';
+
+    /** Dossier des détourages rattachés à un vêtement */
+    private const DOSSIER_DEFINITIF = 'detourees';
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $filtres = $request->validate([
@@ -102,13 +105,16 @@ class VetementController extends Controller
                 $anciensChemins = [];
 
                 if ($nouveauChemin !== null) {
+                    /**
+                     * On retire aussi la version détourée
+                     */
                     $anciensChemins = $piece->images()
-                        ->where('type', 'originale')
+                        ->whereIn('type', ['originale', 'detouree'])
                         ->pluck('chemin_fichier')
                         ->all();
 
                     $piece->images()
-                        ->where('type', 'originale')
+                        ->whereIn('type', ['originale', 'detouree'])
                         ->delete();
 
                     $piece->images()->create([
@@ -163,15 +169,16 @@ class VetementController extends Controller
         // Les données sont déjà validées par StoreVetementRequest
         $donnees = $request->validated();
 
-        // La photo est enregistrée avant la transaction : écrire un fichier
-        // sur le disque n'est pas annulable par une transaction SQL
+        // La photo est enregistrée avant la transaction
         $chemin = $request->file('photo')->store('vetements', 'public');
 
+        // Le détourage a été calculé pendant l'analyse
+        $cheminDetoure = $this->recupererDetourage($donnees['jeton_detourage'] ?? null);
+
         try {
-            $vetement = DB::transaction(function () use ($donnees, $chemin) {
+            $vetement = DB::transaction(function () use ($donnees, $chemin, $cheminDetoure) {
 
                 $vetement = Vetement::create([
-                    // L'application est mono-utilisateur pour l'instant
                     'user_id'      => 1,
                     'categorie_id' => $donnees['categorie_id'],
                     'nom'          => $donnees['nom'],
@@ -189,13 +196,26 @@ class VetementController extends Controller
                     'type'           => 'originale',
                 ]);
 
+                // On garde toujours l'originale meme si le detourgae a echoue
+                if ($cheminDetoure !== null) {
+                    $vetement->images()->create([
+                        'chemin_fichier' => $cheminDetoure,
+                        'type'           => 'detouree',
+                    ]);
+                }
+
                 return $vetement;
             });
         } catch (\Throwable $e) {
-            // La base a échoué et la transaction a tout annulé, mais la
-            // photo est déjà sur le disque, on la supprime pour ne pas
+            // transaction a tout annulé, mais les
+            // fichiers sont déjà sur le disque, on les supprime pour ne pas
             // accumuler de fichiers orphelins
             Storage::disk('public')->delete($chemin);
+
+            if ($cheminDetoure !== null) {
+                Storage::disk('public')->delete($cheminDetoure);
+            }
+
             throw $e;
         }
 
@@ -208,11 +228,15 @@ class VetementController extends Controller
     /**
      * POST /api/vetements/analyser
      *
-     * Reçoit une photo et renvoie des valeurs préremplies pour le
-     * formulaire. Rien n'est enregistré, on analyse seulement
+     * Reçoit une photo, renvoie des valeurs préremplies pour le
+     * formulaire et une version détourée. Aucun vêtement n'est créé,
+     * le détourage attend dans un dossier temporaire
      */
-    public function analyser(Request $request, ScanVetementService $scan): JsonResponse
-    {
+    public function analyser(
+        Request $request,
+        ScanVetementService $scan,
+        DetourageService $detourage,
+    ): JsonResponse {
         // Le scan dépend d'un service externe, la limite par défaut
         // de 30 secondes de PHP est trop courte
         set_time_limit(60);
@@ -226,13 +250,90 @@ class VetementController extends Controller
             ],
         ]);
 
+        $photo = $request->file('photo');
+
+        $analyse = $scan->analyser($photo);
+
+        // getRealPath donne le fichier temporaire de l'envoi : à ce
+        // stade la photo n'est pas encore rangée dans le dressing
+        $png = $detourage->pour($photo->getRealPath());
+
         return response()->json(
-            ['data' => $scan->analyser($request->file('photo'))],
+            ['data' => array_merge($analyse, [
+                'detourage' => $this->rangerDetourage($png),
+            ])],
             200,
             [],
             // Laisse les accents tels quels au lieu de les écrire \u00e9,
             // et n'échappe pas les barres obliques des URL
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
+    }
+
+    // ══════════════════ Détourage ══════════════════
+
+    /**
+     * Range le PNG détouré et décrit le résultat pour le mobile
+     */
+    private function rangerDetourage(?string $png): array
+    {
+        if ($png === null) {
+            return ['reussi' => false, 'url' => null, 'jeton' => null];
+        }
+
+        $this->nettoyerDetouragesAbandonnes();
+
+        $jeton = Str::random(40);
+        $chemin = self::DOSSIER_TEMPORAIRE . "/{$jeton}.png";
+
+        Storage::disk('public')->put($chemin, $png);
+
+        return [
+            'reussi' => true,
+            'url'    => Storage::disk('public')->url($chemin),
+            'jeton'  => $jeton,
+        ];
+    }
+
+    /**
+     * Déplace un détourage du dossier temporaire vers le définitif
+     *
+     * Renvoie null si le jeton est absent ou si le fichier n'existe
+     * plus : l'enregistrement se poursuit alors avec la seule photo
+     * d'origine, plutôt que d'échouer
+     */
+    private function recupererDetourage(?string $jeton): ?string
+    {
+        if ($jeton === null) {
+            return null;
+        }
+
+        $temporaire = self::DOSSIER_TEMPORAIRE . "/{$jeton}.png";
+
+        if (!Storage::disk('public')->exists($temporaire)) {
+            return null;
+        }
+
+        $definitif = self::DOSSIER_DEFINITIF . "/{$jeton}.png";
+        Storage::disk('public')->move($temporaire, $definitif);
+
+        return $definitif;
+    }
+
+    /**
+     * Supprime les détourages jamais validés
+     *
+     * Chaque photo analysée puis abandonnée laisse un PNG de 700 Ko
+     */
+    private function nettoyerDetouragesAbandonnes(): void
+    {
+        $disque = Storage::disk('public');
+        $limite = now()->subHours(2)->getTimestamp();
+
+        foreach ($disque->files(self::DOSSIER_TEMPORAIRE) as $fichier) {
+            if ($disque->lastModified($fichier) < $limite) {
+                $disque->delete($fichier);
+            }
+        }
     }
 }

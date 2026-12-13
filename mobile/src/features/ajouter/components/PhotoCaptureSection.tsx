@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { router } from "expo-router";
-import { ArrowLeft, Camera, Check, MediaImage, Shirt } from "iconoir-react-native";
 import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+  ArrowLeft,
+  Camera,
+  Check,
+  MediaImage,
+  Shirt,
+} from "iconoir-react-native";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
 import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
@@ -21,6 +21,7 @@ export function PhotoCaptureSection({ capture }: Props) {
     () => creerStylesCapture(couleurs, familles),
     [couleurs, familles],
   );
+
   const libelleDetection =
     capture.sourceScan === "ia"
       ? "Détecté automatiquement"
@@ -38,9 +39,13 @@ export function PhotoCaptureSection({ capture }: Props) {
       <View style={styles.zonePhoto}>
         {capture.photoUri ? (
           <Image
-            source={{ uri: capture.photoUri }}
+            /**
+             * Dès que le détourage a abouti, c'est lui qu'on montre :
+             * l'aperçu correspond exactement à ce qui sera enregistré
+             */
+            source={{ uri: capture.detourage?.url ?? capture.photoUri }}
             style={styles.photo}
-            resizeMode="cover"
+            resizeMode={capture.detourage?.url ? "contain" : "cover"}
           />
         ) : (
           <View style={styles.contenuPhoto}>
@@ -61,7 +66,10 @@ export function PhotoCaptureSection({ capture }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Retour"
             onPress={revenir}
-            style={({ pressed }) => [styles.boutonRetour, pressed && styles.presse]}
+            style={({ pressed }) => [
+              styles.boutonRetour,
+              pressed && styles.presse,
+            ]}
           >
             <ArrowLeft
               width={21}
@@ -74,7 +82,12 @@ export function PhotoCaptureSection({ capture }: Props) {
         </View>
 
         <View style={styles.badgeDetection}>
-          <Check width={13} height={13} color={couleurs.lime} strokeWidth={1.8} />
+          <Check
+            width={13}
+            height={13}
+            color={couleurs.lime}
+            strokeWidth={1.8}
+          />
           <Text style={styles.badgeDetectionTexte}>{libelleDetection}</Text>
         </View>
 
@@ -91,7 +104,10 @@ export function PhotoCaptureSection({ capture }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Prendre une photo"
             onPress={capture.prendrePhoto}
-            style={({ pressed }) => [styles.actionPhoto, pressed && styles.presse]}
+            style={({ pressed }) => [
+              styles.actionPhoto,
+              pressed && styles.presse,
+            ]}
           >
             <Camera
               width={20}
@@ -141,6 +157,17 @@ export function PhotoCaptureSection({ capture }: Props) {
           </Text>
         </View>
       )}
+
+      {!capture.scanEnCours &&
+        capture.photoUri !== null &&
+        capture.detourage?.reussi !== true && (
+          <View style={styles.bandeauPartiel}>
+            <Text style={styles.bandeauTexte}>
+              Le détourage n’a pas abouti, l’enregistrement est bloqué. Reprenez
+              la photo ou choisissez-en une autre.
+            </Text>
+          </View>
+        )}
     </>
   );
 }

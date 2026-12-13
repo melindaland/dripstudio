@@ -40,19 +40,16 @@ export function EnteteProfil({ pseudo, statistiques, chargement, erreur }: Props
       <View style={styles.grilleStatistiques}>
         <CarteStatistique
           valeur={chargement ? "—" : String(statistiques?.nombrePieces ?? "—")}
-          libelle={<>pièces au{"
-"}dressing</>}
+          libelle={<>pièces au dressing</>}
         />
         <CarteStatistique
           accent
           valeur={chargement ? "—" : String(statistiques?.jamaisPortees ?? "—")}
-          libelle={<>jamais{"
-"}portées</>}
+          libelle={<>jamais portées</>}
         />
         <CarteStatistique
           valeur={chargement ? "—" : String(statistiques?.looksFavoris ?? "—")}
-          libelle={<>looks en{"
-"}favoris</>}
+          libelle={<>looks en favoris</>}
         />
       </View>
 

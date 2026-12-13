@@ -7,12 +7,12 @@ import { SectionInformations } from "@/features/profil/components/SectionInforma
 import { SectionMensurations } from "@/features/profil/components/SectionMensurations";
 import { useProfil } from "@/features/profil/hooks/useProfil";
 import { useStatistiquesProfil } from "@/features/profil/hooks/useStatistiquesProfil";
+import { useVilleDetectee } from "@/features/profil/hooks/useVilleDetectee";
 import { useTheme } from "@/theme/useTheme";
 import { creerStylesProfil } from "@/features/profil/styles/profil.styles";
 
 type SaisieProfil = {
   pseudo: string;
-  ville_defaut: string;
   taille_haut: string;
   taille_bas: string;
   pointure: string;
@@ -20,7 +20,6 @@ type SaisieProfil = {
 
 const SAISIE_VIDE: SaisieProfil = {
   pseudo: "",
-  ville_defaut: "",
   taille_haut: "",
   taille_bas: "",
   pointure: "",
@@ -36,6 +35,10 @@ export default function ProfilScreen() {
   const styles = useMemo(() => creerStylesProfil(couleurs, familles), [couleurs, familles]);
   const { profilQuery, enregistrement } = useProfil();
   const statistiquesQuery = useStatistiquesProfil();
+  const villeQuery = useVilleDetectee(
+    profilQuery.data?.ville_defaut,
+    profilQuery.data !== undefined,
+  );
   const [saisie, setSaisie] = useState<SaisieProfil>(SAISIE_VIDE);
 
   useEffect(() => {
@@ -44,7 +47,6 @@ export default function ProfilScreen() {
 
     setSaisie({
       pseudo: profil.pseudo ?? "",
-      ville_defaut: profil.ville_defaut ?? "",
       taille_haut: profil.taille_haut ?? "",
       taille_bas: profil.taille_bas ?? "",
       pointure: profil.pointure !== null ? String(profil.pointure) : "",
@@ -63,7 +65,6 @@ export default function ProfilScreen() {
 
     enregistrement.mutate({
       pseudo: ouNull(saisie.pseudo),
-      ville_defaut: ouNull(saisie.ville_defaut),
       taille_haut: ouNull(saisie.taille_haut),
       taille_bas: ouNull(saisie.taille_bas),
       pointure: pointure !== null ? Number(pointure) : null,
@@ -89,6 +90,9 @@ export default function ProfilScreen() {
     );
   }
 
+  const ville = villeQuery.data?.nom ??
+    (villeQuery.isPending ? "Recherche de la ville…" : "Localisation indisponible");
+
   return (
     <SafeAreaView style={styles.ecran} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.contenuProfil} keyboardShouldPersistTaps="handled">
@@ -101,9 +105,9 @@ export default function ProfilScreen() {
 
         <SectionInformations
           pseudo={saisie.pseudo}
-          ville={saisie.ville_defaut}
+          ville={ville}
+          villeDeSecours={villeQuery.data?.depuisSecours ?? false}
           onChangePseudo={(pseudo) => setSaisie((avant) => ({ ...avant, pseudo }))}
-          onChangeVille={(ville_defaut) => setSaisie((avant) => ({ ...avant, ville_defaut }))}
         />
 
         <SectionMensurations

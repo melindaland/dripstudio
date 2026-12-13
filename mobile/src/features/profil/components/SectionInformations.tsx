@@ -6,11 +6,11 @@ import { creerStylesProfil } from "../styles/profil.styles";
 type Props = {
   pseudo: string;
   ville: string;
+  villeDeSecours: boolean;
   onChangePseudo: (valeur: string) => void;
-  onChangeVille: (valeur: string) => void;
 };
 
-export function SectionInformations({ pseudo, ville, onChangePseudo, onChangeVille }: Props) {
+export function SectionInformations({ pseudo, ville, villeDeSecours, onChangePseudo }: Props) {
   const { couleurs, familles } = useTheme();
   const styles = creerStylesProfil(couleurs, familles);
 
@@ -34,16 +34,18 @@ export function SectionInformations({ pseudo, ville, onChangePseudo, onChangeVil
         <View style={[styles.separateurInformation, { backgroundColor: couleurs.bordure }]} />
         <View style={styles.ligneInformation}>
           <Text style={[styles.libelleInformation, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>Ville</Text>
-          <TextInput
-            accessibilityLabel="Ville par défaut"
-            value={ville}
-            onChangeText={onChangeVille}
-            placeholder="Ville par défaut"
-            placeholderTextColor={couleurs.ongletInactif}
-            maxLength={100}
-            autoCapitalize="words"
-            style={[styles.saisieInformation, { color: couleurs.texte, fontFamily: familles.corpsGras }]}
-          />
+          <View style={styles.valeurVilleZone}>
+            <Text
+              numberOfLines={1}
+              accessibilityLabel={villeDeSecours ? "Ville de secours" : "Ville détectée par GPS"}
+              style={[styles.valeurVille, { color: couleurs.texte, fontFamily: familles.corpsGras }]}
+            >
+              {ville}
+            </Text>
+            <Text style={[styles.sourceVille, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>
+              {villeDeSecours ? "Ville de secours" : "GPS automatique"}
+            </Text>
+          </View>
         </View>
       </View>
     </View>

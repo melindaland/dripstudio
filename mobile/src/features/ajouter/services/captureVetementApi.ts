@@ -9,6 +9,7 @@ type DonneesVetement = {
   motif: string;
   tempMin: string;
   tempMax: string;
+  jetonDetourage: string | null;
 };
 
 function fichierPhoto(uri: string, nomFichier: string) {
@@ -36,6 +37,11 @@ export async function enregistrerVetement(vetement: DonneesVetement) {
   if (vetement.motif.trim()) donnees.append("motif", vetement.motif.trim());
   donnees.append("temp_min", vetement.tempMin);
   donnees.append("temp_max", vetement.tempMax);
+
+  // L'API retrouve le PNG détouré grâce à ce jeton et le rangeà côté de la photo d'origine
+  if (vetement.jetonDetourage) {
+    donnees.append("jeton_detourage", vetement.jetonDetourage);
+  }
 
   const reponse = await api.post("/vetements", donnees, {
     headers: { "Content-Type": "multipart/form-data" },
