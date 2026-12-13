@@ -1,157 +1,251 @@
 import { StyleSheet } from "react-native";
 
-export const styles = StyleSheet.create({
-  conteneur: { flex: 1, backgroundColor: "#EAF0CE" },
+import type { Palette } from "@/theme/couleurs";
 
-  // paddingBottom généreux, la barre d'onglets recouvre le bas de l'écran
-  contenu: { paddingHorizontal: 20, paddingBottom: 140 },
+type Familles = {
+  titre: string;
+  corps: string;
+  corpsMoyen: string;
+  corpsGras: string;
+  corpsTresGras: string;
+};
 
-  titre: { fontSize: 26, fontWeight: "700", color: "#3F334D", paddingTop: 12 },
-  sousTitre: { fontSize: 14, color: "#7D8491", marginTop: 4, marginBottom: 16 },
+export function creerStylesCapture(couleurs: Palette, familles: Familles) {
+  return StyleSheet.create({
+    conteneur: { flex: 1, backgroundColor: couleurs.fond },
+    defilement: { flex: 1 },
+    contenu: { paddingHorizontal: 20, paddingBottom: 20 },
 
-  zonePhoto: {
-    height: 260,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  photo: { width: "100%", height: "100%" },
-  placeholder: { color: "#C0C5C1", fontSize: 15 },
+    zonePhoto: {
+      height: 300,
+      marginHorizontal: -20,
+      backgroundColor: couleurs.sauge,
+      borderBottomLeftRadius: 24,
+      borderBottomRightRadius: 24,
+      overflow: "hidden",
+    },
+    photo: { ...StyleSheet.absoluteFillObject },
+    entetePhoto: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 20,
+      paddingTop: 10,
+      zIndex: 2,
+    },
+    boutonRetour: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: couleurs.surface,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+    },
+    titrePhoto: {
+      flex: 1,
+      color: couleurs.texte,
+      fontFamily: familles.titre,
+      fontSize: 21,
+    },
+    badgeDetection: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      gap: 5,
+      marginLeft: 20,
+      marginTop: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 999,
+      backgroundColor: couleurs.boutonFond,
+      zIndex: 2,
+    },
+    badgeDetectionTexte: {
+      color: couleurs.lime,
+      fontFamily: familles.corpsGras,
+      fontSize: 11,
+    },
+    contenuPhoto: {
+      position: "absolute",
+      top: 100,
+      right: 0,
+      bottom: 70,
+      left: 0,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 16,
+    },
+    instructionPhoto: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corps,
+      fontSize: 13,
+    },
+    actionsPhoto: {
+      position: "absolute",
+      right: 20,
+      bottom: 16,
+      flexDirection: "row",
+      gap: 8,
+      zIndex: 3,
+    },
+    actionPhoto: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: couleurs.boutonFond,
+    },
+    actionGalerie: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: couleurs.surface,
+    },
+    voile: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      backgroundColor: "rgba(18,20,16,0.78)",
+      zIndex: 1,
+    },
+    voileTexte: {
+      color: couleurs.texte,
+      fontFamily: familles.corpsGras,
+      fontSize: 15,
+    },
+    voileDetail: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corps,
+      fontSize: 12,
+    },
+    bandeauScan: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: couleurs.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      padding: 12,
+      marginTop: 12,
+    },
+    bandeauReussi: {
+      backgroundColor: couleurs.sauge,
+      borderRadius: 12,
+      padding: 12,
+      marginTop: 12,
+    },
+    bandeauPartiel: {
+      backgroundColor: couleurs.surface,
+      borderRadius: 12,
+      padding: 12,
+      marginTop: 12,
+    },
+    bandeauTexte: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corps,
+      fontSize: 13,
+    },
+    bandeauReussiTexte: {
+      color: couleurs.texte,
+      fontFamily: familles.corpsGras,
+      fontSize: 13,
+    },
 
-  // Recouvre toute la zone photo pendant l'analyse
-  voile: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(63,51,77,0.75)",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  voileTexte: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-  voileDetail: { color: "#C0C5C1", fontSize: 12 },
-
-  // Bandeau sous la photo, reste visible quand on fait défiler
-  bandeauScan: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 12,
-  },
-  bandeauReussi: {
-    backgroundColor: "#D9E7B8",
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 12,
-  },
-  bandeauPartiel: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 12,
-  },
-  bandeauTexte: { fontSize: 13, color: "#574B60" },
-  bandeauReussiTexte: { fontSize: 13, color: "#3F334D", fontWeight: "600" },
-
-  // Conseils de prise de vue, affichés seulement avant la photo
-  conseils: {
-    backgroundColor: "rgba(255,255,255,0.6)",
-    borderRadius: 12,
-    padding: 14,
-    marginTop: 14,
-    gap: 6,
-  },
-  conseilsTitre: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#3F334D",
-    marginBottom: 2,
-  },
-  conseilLigne: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-  conseilPuce: { color: "#7D8491", fontSize: 13, lineHeight: 18 },
-  conseilTexte: { flex: 1, fontSize: 13, color: "#574B60", lineHeight: 18 },
-
-  boutonsPhoto: { gap: 8, marginTop: 12 },
-  boutonPrincipal: {
-    backgroundColor: "#3F334D",
-    paddingVertical: 15,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  boutonPrincipalTexte: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
-  boutonSecondaire: {
-    borderWidth: 1.5,
-    borderColor: "#574B60",
-    paddingVertical: 13,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  boutonSecondaireTexte: { color: "#574B60", fontSize: 15, fontWeight: "600" },
-
-  label: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#3F334D",
-    marginTop: 24,
-    marginBottom: 8,
-  },
-  miniLabel: { fontSize: 12, color: "#7D8491", marginBottom: 4 },
-
-  // Pastilles, utilisées pour les catégories et pour les motifs
-  pastilles: { gap: 8, paddingRight: 20 },
-  pastillesEnGrille: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pastille: {
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-  },
-  pastilleActive: { backgroundColor: "#3F334D" },
-  pastilleTexte: { color: "#574B60", fontSize: 14, fontWeight: "500" },
-  pastilleTexteActive: { color: "#FFFFFF" },
-
-  champ: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 15,
-    color: "#3F334D",
-  },
-
-  // Couleurs : une pastille et son nom dessous
-  couleurs: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  couleurItem: { width: 62, alignItems: "center", gap: 4 },
-  couleurRond: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: "#C0C5C1",
-  },
-  couleurRondActif: { borderWidth: 3, borderColor: "#3F334D" },
-  couleurNom: { fontSize: 10.5, color: "#7D8491", textAlign: "center" },
-  couleurNomActif: { color: "#3F334D", fontWeight: "700" },
-
-  ligneTemp: { flexDirection: "row", gap: 12 },
-  champTempZone: { flex: 1 },
-
-  boutonValider: {
-    backgroundColor: "#574B60",
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: "center",
-    marginTop: 28,
-  },
-  boutonDesactive: { backgroundColor: "#C0C5C1" },
-
-  lienZone: { alignItems: "center", paddingTop: 16 },
-  lien: { color: "#7D8491", fontSize: 14, textDecorationLine: "underline" },
-});
+    label: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corpsGras,
+      fontSize: 13,
+      marginTop: 18,
+      marginBottom: 8,
+    },
+    miniLabel: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corpsMoyen,
+      fontSize: 12,
+      marginBottom: 6,
+    },
+    pastilles: { gap: 8, paddingRight: 20 },
+    pastille: {
+      backgroundColor: couleurs.surface,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderRadius: 999,
+    },
+    pastilleActive: {
+      backgroundColor: couleurs.boutonFond,
+      borderColor: couleurs.boutonFond,
+    },
+    pastilleTexte: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corpsMoyen,
+      fontSize: 13,
+    },
+    pastilleTexteActive: {
+      color: couleurs.boutonTexte,
+      fontFamily: familles.corpsGras,
+    },
+    champ: {
+      minHeight: 50,
+      backgroundColor: couleurs.surface,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      borderRadius: 14,
+      paddingHorizontal: 15,
+      paddingVertical: 12,
+      fontFamily: familles.corps,
+      fontSize: 15,
+      color: couleurs.texte,
+    },
+    couleurs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    couleurItem: { width: 36, height: 36 },
+    couleurRond: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      borderWidth: 2,
+      borderColor: couleurs.surface,
+    },
+    couleurRondActif: { borderWidth: 3, borderColor: couleurs.lime },
+    ligneTemp: { flexDirection: "row", gap: 12 },
+    champTempZone: { flex: 1 },
+    pied: {
+      paddingHorizontal: 20,
+      paddingTop: 10,
+      paddingBottom: 8,
+      backgroundColor: couleurs.fond,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: couleurs.bordure,
+    },
+    boutonValider: {
+      height: 54,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 999,
+      backgroundColor: couleurs.boutonFond,
+    },
+    boutonValiderDesactive: { backgroundColor: couleurs.surface2 },
+    boutonValiderTexte: {
+      color: couleurs.boutonTexte,
+      fontFamily: familles.corpsTresGras,
+      fontSize: 15,
+    },
+    boutonValiderTexteDesactive: { color: couleurs.texteSecondaire },
+    lienZone: { alignItems: "center", paddingTop: 16 },
+    lien: {
+      color: couleurs.lien,
+      fontFamily: familles.corpsMoyen,
+      fontSize: 14,
+      textDecorationLine: "underline",
+    },
+    presse: { opacity: 0.72 },
+  });
+}

@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { router } from "expo-router";
+import { ArrowLeft, Camera, Check, MediaImage, Shirt } from "iconoir-react-native";
 import {
   ActivityIndicator,
   Image,
@@ -7,18 +10,29 @@ import {
 } from "react-native";
 
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
-import { styles } from "../styles/capture.styles";
-
-const CONSEILS = [
-  "Posez le vêtement sur un fond uni et contrasté",
-  "Cadrez la pièce entière, à plat ou sur cintre",
-  "Préférez la lumière du jour, sans flash ni contre-jour",
-  "Un seul vêtement par photo",
-];
+import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
+import { useTheme } from "@/theme/useTheme";
 
 type Props = { capture: CaptureVetementController };
 
 export function PhotoCaptureSection({ capture }: Props) {
+  const { couleurs, familles } = useTheme();
+  const styles = useMemo(
+    () => creerStylesCapture(couleurs, familles),
+    [couleurs, familles],
+  );
+  const libelleDetection =
+    capture.sourceScan === "ia"
+      ? "Détecté automatiquement"
+      : capture.sourceScan === "couleur"
+        ? "Couleur détectée"
+        : "Détection automatique";
+
+  function revenir() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
+
   return (
     <>
       <View style={styles.zonePhoto}>
@@ -29,23 +43,85 @@ export function PhotoCaptureSection({ capture }: Props) {
             resizeMode="cover"
           />
         ) : (
-          <Text style={styles.placeholder}>Aucune photo pour l’instant</Text>
-        )}
-
-        {capture.scanEnCours && (
-          <View style={styles.voile}>
-            <ActivityIndicator size="large" color="#FFFFFF" />
-            <Text style={styles.voileTexte}>Analyse du vêtement…</Text>
-            <Text style={styles.voileDetail}>
-              Cela prend quelques secondes
+          <View style={styles.contenuPhoto}>
+            <Shirt
+              width={44}
+              height={44}
+              color={couleurs.lien}
+              strokeWidth={1.7}
+            />
+            <Text style={styles.instructionPhoto}>
+              Votre photo apparaîtra ici
             </Text>
           </View>
         )}
+
+        <View style={styles.entetePhoto}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Retour"
+            onPress={revenir}
+            style={({ pressed }) => [styles.boutonRetour, pressed && styles.presse]}
+          >
+            <ArrowLeft
+              width={21}
+              height={21}
+              color={couleurs.texte}
+              strokeWidth={1.8}
+            />
+          </Pressable>
+          <Text style={styles.titrePhoto}>Ajouter une pièce</Text>
+        </View>
+
+        <View style={styles.badgeDetection}>
+          <Check width={13} height={13} color={couleurs.lime} strokeWidth={2.2} />
+          <Text style={styles.badgeDetectionTexte}>{libelleDetection}</Text>
+        </View>
+
+        {capture.scanEnCours && (
+          <View style={styles.voile}>
+            <ActivityIndicator size="large" color={couleurs.lime} />
+            <Text style={styles.voileTexte}>Analyse du vêtement…</Text>
+            <Text style={styles.voileDetail}>Cela prend quelques secondes</Text>
+          </View>
+        )}
+
+        <View style={styles.actionsPhoto}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Prendre une photo"
+            onPress={capture.prendrePhoto}
+            style={({ pressed }) => [styles.actionPhoto, pressed && styles.presse]}
+          >
+            <Camera
+              width={20}
+              height={20}
+              color={couleurs.boutonIcone}
+              strokeWidth={1.8}
+            />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Choisir dans la galerie"
+            onPress={capture.choisirDansGalerie}
+            style={({ pressed }) => [
+              styles.actionGalerie,
+              pressed && styles.presse,
+            ]}
+          >
+            <MediaImage
+              width={20}
+              height={20}
+              color={couleurs.texte}
+              strokeWidth={1.8}
+            />
+          </Pressable>
+        </View>
       </View>
 
       {capture.scanEnCours && (
         <View style={styles.bandeauScan}>
-          <ActivityIndicator size="small" color="#574B60" />
+          <ActivityIndicator size="small" color={couleurs.lien} />
           <Text style={styles.bandeauTexte}>Reconnaissance en cours</Text>
         </View>
       )}
@@ -53,7 +129,7 @@ export function PhotoCaptureSection({ capture }: Props) {
       {!capture.scanEnCours && capture.sourceScan === "ia" && (
         <View style={styles.bandeauReussi}>
           <Text style={styles.bandeauReussiTexte}>
-            ✓ Champs remplis automatiquement, vérifiez-les
+            Champs remplis automatiquement, vérifiez-les.
           </Text>
         </View>
       )}
@@ -61,39 +137,8 @@ export function PhotoCaptureSection({ capture }: Props) {
       {!capture.scanEnCours && capture.sourceScan === "couleur" && (
         <View style={styles.bandeauPartiel}>
           <Text style={styles.bandeauTexte}>
-            Seule la couleur a été détectée, complétez le reste
+            Seule la couleur a été détectée, complétez le reste.
           </Text>
-        </View>
-      )}
-
-      <View style={styles.boutonsPhoto}>
-        <Pressable
-          style={styles.boutonPrincipal}
-          onPress={capture.prendrePhoto}
-        >
-          <Text style={styles.boutonPrincipalTexte}>Prendre une photo</Text>
-        </Pressable>
-        <Pressable
-          style={styles.boutonSecondaire}
-          onPress={capture.choisirDansGalerie}
-        >
-          <Text style={styles.boutonSecondaireTexte}>
-            Choisir dans la galerie
-          </Text>
-        </Pressable>
-      </View>
-
-      {!capture.photoUri && (
-        <View style={styles.conseils}>
-          <Text style={styles.conseilsTitre}>
-            Pour une bonne reconnaissance
-          </Text>
-          {CONSEILS.map((conseil) => (
-            <View key={conseil} style={styles.conseilLigne}>
-              <Text style={styles.conseilPuce}>•</Text>
-              <Text style={styles.conseilTexte}>{conseil}</Text>
-            </View>
-          ))}
         </View>
       )}
     </>

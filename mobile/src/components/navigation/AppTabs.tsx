@@ -15,8 +15,13 @@ const ONGLETS = [
 ] as const;
 
 export default function AppTabs() {
+  const cheminActuel = usePathname();
+
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={() => <Barre />}>
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={() => (cheminActuel === "/ajouter" ? null : <Barre />)}
+    >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dressing" />
       <Tabs.Screen name="ajouter" />
@@ -52,14 +57,9 @@ function Barre() {
               onPress={() => router.navigate(chemin)}
               accessibilityRole="button"
               accessibilityLabel={libelle}
-              style={({ pressed }) => [
-                styles.cellule,
-                pressed && styles.presse,
-              ]}
+              style={({ pressed }) => [styles.cellule, pressed && styles.presse]}
             >
-              <View
-                style={[styles.bulle, { backgroundColor: couleurs.boutonFond }]}
-              >
+              <View style={[styles.bulle, { backgroundColor: couleurs.boutonFond }]}>
                 <Icone
                   width={26}
                   height={26}

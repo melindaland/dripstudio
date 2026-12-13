@@ -1,14 +1,10 @@
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { useMemo } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { MOTIFS } from "@/constants/motifs";
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
-import { styles } from "../styles/capture.styles";
+import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
+import { useTheme } from "@/theme/useTheme";
 
 type Couleur = { nom: string; hex: string };
 type Props = {
@@ -17,6 +13,12 @@ type Props = {
 };
 
 export function DetailsVetementForm({ capture, palette }: Props) {
+  const { couleurs, familles } = useTheme();
+  const styles = useMemo(
+    () => creerStylesCapture(couleurs, familles),
+    [couleurs, familles],
+  );
+
   return (
     <>
       <Text style={styles.label}>Catégorie</Text>
@@ -30,8 +32,13 @@ export function DetailsVetementForm({ capture, palette }: Props) {
           return (
             <Pressable
               key={categorie.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: choisie }}
               onPress={() => capture.choisirCategorie(categorie)}
-              style={[styles.pastille, choisie && styles.pastilleActive]}
+              style={[
+                styles.pastille,
+                choisie && styles.pastilleActive,
+              ]}
             >
               <Text
                 style={[
@@ -46,23 +53,29 @@ export function DetailsVetementForm({ capture, palette }: Props) {
         })}
       </ScrollView>
 
-      <Text style={styles.label}>Nom</Text>
+      <Text style={styles.label}>Nom de la pièce</Text>
       <TextInput
         style={styles.champ}
         value={capture.nom}
         onChangeText={capture.setNom}
-        placeholder="T-shirt blanc Uniqlo"
-        placeholderTextColor="#C0C5C1"
+        placeholder="Chemise en lin beige"
+        placeholderTextColor={couleurs.texteSecondaire}
         maxLength={100}
       />
 
       <Text style={styles.label}>Motif</Text>
-      <View style={styles.pastillesEnGrille}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.pastilles}
+      >
         {MOTIFS.map((motif) => {
           const choisi = motif === capture.motif;
           return (
             <Pressable
               key={motif}
+              accessibilityRole="button"
+              accessibilityState={{ selected: choisi }}
               onPress={() => capture.setMotif(choisi ? "" : motif)}
               style={[styles.pastille, choisi && styles.pastilleActive]}
             >
@@ -77,15 +90,18 @@ export function DetailsVetementForm({ capture, palette }: Props) {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
 
-      <Text style={styles.label}>Couleur dominante</Text>
+      <Text style={styles.label}>Couleur principale</Text>
       <View style={styles.couleurs}>
         {palette.map((couleur) => {
           const choisie = couleur.hex === capture.couleurHex;
           return (
             <Pressable
               key={couleur.hex}
+              accessibilityRole="button"
+              accessibilityLabel={`Couleur ${couleur.nom}`}
+              accessibilityState={{ selected: choisie }}
               onPress={() => capture.setCouleurHex(couleur.hex)}
               style={styles.couleurItem}
             >
@@ -96,66 +112,39 @@ export function DetailsVetementForm({ capture, palette }: Props) {
                   choisie && styles.couleurRondActif,
                 ]}
               />
-              <Text
-                style={[
-                  styles.couleurNom,
-                  choisie && styles.couleurNomActif,
-                ]}
-              >
-                {couleur.nom}
-              </Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.label}>Plage de température (°C)</Text>
+      <Text style={styles.label}>Plage de température</Text>
       <View style={styles.ligneTemp}>
         <View style={styles.champTempZone}>
-          <Text style={styles.miniLabel}>Minimum</Text>
+          <Text style={styles.miniLabel}>Minimum · °C</Text>
           <TextInput
             style={styles.champ}
             value={capture.tempMin}
             onChangeText={capture.setTempMin}
             keyboardType="numbers-and-punctuation"
             placeholder="-5"
-            placeholderTextColor="#C0C5C1"
+            placeholderTextColor={couleurs.texteSecondaire}
           />
         </View>
         <View style={styles.champTempZone}>
-          <Text style={styles.miniLabel}>Maximum</Text>
+          <Text style={styles.miniLabel}>Maximum · °C</Text>
           <TextInput
             style={styles.champ}
             value={capture.tempMax}
             onChangeText={capture.setTempMax}
             keyboardType="numbers-and-punctuation"
             placeholder="20"
-            placeholderTextColor="#C0C5C1"
+            placeholderTextColor={couleurs.texteSecondaire}
           />
         </View>
       </View>
 
-      <Pressable
-        style={[
-          styles.boutonValider,
-          (!capture.formulaireComplet || capture.envoiEnCours) &&
-            styles.boutonDesactive,
-        ]}
-        disabled={!capture.formulaireComplet || capture.envoiEnCours}
-        onPress={capture.enregistrer}
-      >
-        <Text style={styles.boutonPrincipalTexte}>
-          {capture.envoiEnCours
-            ? "Envoi en cours…"
-            : "Enregistrer le vêtement"}
-        </Text>
-      </Pressable>
-
       {capture.photoUri && (
-        <Pressable
-          onPress={capture.viderFormulaire}
-          style={styles.lienZone}
-        >
+        <Pressable onPress={capture.viderFormulaire} style={styles.lienZone}>
           <Text style={styles.lien}>Tout recommencer</Text>
         </Pressable>
       )}
