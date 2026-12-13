@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import type { Filtre } from "@/types/dressing";
@@ -31,40 +30,26 @@ export function EnteteDressing({
 
   return (
     <View style={styles.entete}>
-      <View style={styles.titreLigne}>
-        <View>
-          <Text
-            style={[
-              styles.titre,
-              { color: couleurs.texte, fontFamily: familles.titre },
-            ]}
-          >
-            Dressing
-          </Text>
-          <Text
-            style={[
-              styles.sousTitre,
-              {
-                color: couleurs.texteSecondaire,
-                fontFamily: familles.corps,
-              },
-            ]}
-          >
-            {nombrePieces} pièce(s)
-          </Text>
-        </View>
-
-        <Pressable
-          onPress={() => router.navigate("/ajouter")}
-          accessibilityRole="button"
-          accessibilityLabel="Ajouter un vêtement"
+      <View>
+        <Text
           style={[
-            styles.boutonAjouter,
-            { backgroundColor: couleurs.texte },
+            styles.titre,
+            { color: couleurs.texte, fontFamily: familles.titre },
           ]}
         >
-          <Text style={[styles.plus, { color: couleurs.lime }]}>＋</Text>
-        </Pressable>
+          Dressing
+        </Text>
+        <Text
+          style={[
+            styles.sousTitre,
+            {
+              color: couleurs.texteSecondaire,
+              fontFamily: familles.corps,
+            },
+          ]}
+        >
+          {nombrePieces} pièce(s)
+        </Text>
       </View>
 
       <TextInput
@@ -98,21 +83,15 @@ export function EnteteDressing({
               style={[
                 styles.filtre,
                 {
-                  backgroundColor: actif
-                    ? couleurs.texte
-                    : couleurs.surface,
+                  backgroundColor: actif ? couleurs.texte : couleurs.surface,
                   borderColor: couleurs.bordure,
                 },
               ]}
             >
               <Text
                 style={{
-                  color: actif
-                    ? couleurs.fond
-                    : couleurs.texteSecondaire,
-                  fontFamily: actif
-                    ? familles.corpsGras
-                    : familles.corps,
+                  color: actif ? couleurs.fond : couleurs.texteSecondaire,
+                  fontFamily: actif ? familles.corpsGras : familles.corps,
                   fontSize: 13,
                 }}
               >

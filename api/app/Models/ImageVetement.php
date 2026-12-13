@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Photo d'un vêtement, dans l'une de ses versions.
@@ -31,6 +30,6 @@ class ImageVetement extends Model
      */
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->chemin_fichier);
+        return route('images.show', ['image' => $this->id]);
     }
 }

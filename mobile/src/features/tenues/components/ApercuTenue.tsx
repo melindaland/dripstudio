@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import type { Tenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/detail-tenue.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = { tenue: Tenue };
 
@@ -48,7 +49,7 @@ export function ApercuTenue({ tenue }: Props) {
         >
           {piece.photo_url ? (
             <Image
-              source={{ uri: piece.photo_url }}
+              source={sourcePhoto(piece.photo_url)}
               contentFit="cover"
               style={styles.photo}
             />

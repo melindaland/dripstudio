@@ -6,6 +6,7 @@ import { badgeUsage } from "@/features/dressing/utils/badgeUsage";
 import type { Vetement } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/dressing.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = { vetement: Vetement };
 
@@ -31,7 +32,7 @@ export function CarteVetement({ vetement }: Props) {
       <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }]}>
         {vetement.photo_url ? (
           <Image
-            source={{ uri: vetement.photo_url }}
+            source={sourcePhoto(vetement.photo_url)}
             contentFit="cover"
             style={styles.photo}
           />

@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import type { Vetement } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/detail-vetement.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   vetement: Vetement;
@@ -18,7 +19,7 @@ export function PhotoDetailVetement({ vetement }: Props) {
     <View style={[styles.imageZone, { backgroundColor: couleurs.sauge }]}>
       {vetement.photo_url ? (
         <Image
-          source={{ uri: vetement.photo_url }}
+          source={sourcePhoto(vetement.photo_url)}
           contentFit="cover"
           style={styles.image}
         />

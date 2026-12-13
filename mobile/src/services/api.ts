@@ -24,6 +24,16 @@ export function definirJeton(jeton: string | null): void {
   jetonCourant = jeton;
 }
 
+/**
+ * Lecture du jeton pour les requetes qui ne passent pas par axios
+ *
+ * Un composant Image telecharge son URL lui meme, sans intercepteur :
+ * il doit donc pouvoir joindre le jeton par ses propres moyens
+ */
+export function jetonActuel(): string | null {
+  return jetonCourant;
+}
+
 export const api = create({
   baseURL,
 

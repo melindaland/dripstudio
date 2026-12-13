@@ -12,6 +12,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
 import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
 import { useTheme } from "@/theme/useTheme";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = { capture: CaptureVetementController };
 
@@ -43,7 +44,7 @@ export function PhotoCaptureSection({ capture }: Props) {
              * Dès que le détourage a abouti, c'est lui qu'on montre :
              * l'aperçu correspond exactement à ce qui sera enregistré
              */
-            source={{ uri: capture.detourage?.url ?? capture.photoUri }}
+            source={sourcePhoto(capture.detourage?.url ?? capture.photoUri)}
             style={styles.photo}
             resizeMode={capture.detourage?.url ? "contain" : "cover"}
           />

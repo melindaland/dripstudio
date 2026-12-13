@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import type { Tenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/tenues.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = { tenue: Tenue };
 
@@ -34,7 +35,7 @@ export function CarteTenue({ tenue }: Props) {
       >
         {tenue.pieces[0]?.photo_url ? (
           <Image
-            source={{ uri: tenue.pieces[0].photo_url }}
+            source={sourcePhoto(tenue.pieces[0].photo_url)}
             contentFit="cover"
             style={styles.photo}
           />

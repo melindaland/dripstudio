@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import type { Proposition } from "@/types/accueil";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/accueil.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   proposition: Proposition;
@@ -42,7 +43,7 @@ export function LookPropose({
           >
             {piece.photo_url ? (
               <Image
-                source={{ uri: piece.photo_url }}
+                source={sourcePhoto(piece.photo_url)}
                 contentFit="cover"
                 style={styles.imageApercu}
               />

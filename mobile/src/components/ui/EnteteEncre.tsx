@@ -15,10 +15,8 @@ export function EnteteEncre({ children, rayonBas = 28, style }: Props) {
 
   /**
    * En apparence claire le bloc est un aplat encre qui tranche sur le lin
-   * En sombre il garde la couleur de la page et se contente d'un filet
+   * En sombre il garde la couleur de la page et se contente d'un arc
    * Un aplat y serait a deux points du fond, donc invisible
-   *
-   * Le filet suit les coins arrondis, il sort donc en ligne courbe
    */
   const sansAplat = sombreActif;
 
@@ -30,13 +28,28 @@ export function EnteteEncre({ children, rayonBas = 28, style }: Props) {
           backgroundColor: sansAplat ? couleurs.fond : couleurs.encre,
           borderBottomLeftRadius: rayonBas,
           borderBottomRightRadius: rayonBas,
-          borderBottomWidth: sansAplat ? 1 : 0,
-          borderBottomColor: couleurs.bordure,
         },
         style,
       ]}
     >
       {children}
+
+      {sansAplat ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.arc,
+            {
+              // Hauteur egale au rayon : les cotes sont entierement avales
+              // par la courbe, il ne reste aucun segment vertical droit
+              height: rayonBas,
+              borderBottomLeftRadius: rayonBas,
+              borderBottomRightRadius: rayonBas,
+              borderColor: couleurs.bordure,
+            },
+          ]}
+        />
+      ) : null}
     </View>
   );
 }
@@ -47,5 +60,14 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
     paddingHorizontal: 20,
     gap: 18,
+  },
+  arc: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
   },
 });

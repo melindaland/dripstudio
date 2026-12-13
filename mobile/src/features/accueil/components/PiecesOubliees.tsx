@@ -12,6 +12,7 @@ import type { Vetement } from "@/types/accueil";
 import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/accueil.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   pieces: Vetement[];
@@ -81,7 +82,7 @@ export function PiecesOubliees({ pieces, chargement, erreur, onReessayer }: Prop
                 >
                   {piece.photo_url ? (
                     <Image
-                      source={{ uri: piece.photo_url }}
+                      source={sourcePhoto(piece.photo_url)}
                       contentFit="cover"
                       style={styles.imagePiece}
                     />

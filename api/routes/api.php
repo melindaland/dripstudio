@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategorieController;
+use App\Http\Controllers\Api\ImageVetementController;
 use App\Http\Controllers\Api\MeteoController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\TenueController;
@@ -72,6 +73,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/vetements/{vetement}', [VetementController::class, 'show']);
     Route::patch('/vetements/{vetement}', [VetementController::class, 'update']);
     Route::delete('/vetements/{vetement}', [VetementController::class, 'destroy']);
+
+    /**
+     * Les photos passent par Laravel, plus par le lien public
+     * Le nom de la route sert a construire photo_url
+     */
+    Route::get('/images/{image}', [ImageVetementController::class, 'show'])->name('images.show');
+
+    Route::get('/detourages/{jeton}', [ImageVetementController::class, 'detourageTemporaire'])->name('detourages.show');
 
     Route::get('/profil', [ProfilController::class, 'show']);
     Route::patch('/profil', [ProfilController::class, 'update']);

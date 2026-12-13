@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import type { PropositionTenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/generation-vetement.styles";
+import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   proposition: PropositionTenue;
@@ -67,7 +68,7 @@ export function PropositionGeneree({
                 <View style={[styles.photoZone, { backgroundColor: couleurs.sauge }]}>
                   {piece.photo_url ? (
                     <Image
-                      source={{ uri: piece.photo_url }}
+                      source={sourcePhoto(piece.photo_url)}
                       contentFit="cover"
                       style={styles.photo}
                     />

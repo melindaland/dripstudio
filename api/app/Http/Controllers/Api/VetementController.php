@@ -89,7 +89,7 @@ class VetementController extends Controller
 
         $donnees = $request->validated();
         $nouveauChemin = $request->hasFile('photo')
-            ? $request->file('photo')->store('vetements', 'public')
+            ? $request->file('photo')->store('vetements', 'local')
             : null;
 
         try {
@@ -129,14 +129,14 @@ class VetementController extends Controller
             });
         } catch (\Throwable $e) {
             if ($nouveauChemin !== null) {
-                Storage::disk('public')->delete($nouveauChemin);
+                Storage::disk('local')->delete($nouveauChemin);
             }
 
             throw $e;
         }
 
         foreach ($anciensChemins as $ancienChemin) {
-            Storage::disk('public')->delete($ancienChemin);
+            Storage::disk('local')->delete($ancienChemin);
         }
 
         return (new VetementResource($piece))->response();
@@ -168,7 +168,7 @@ class VetementController extends Controller
         $donnees = $request->validated();
 
         // La photo est enregistrée avant la transaction
-        $chemin = $request->file('photo')->store('vetements', 'public');
+        $chemin = $request->file('photo')->store('vetements', 'local');
 
         // Le détourage a été calculé pendant l'analyse
         $cheminDetoure = $this->recupererDetourage($donnees['jeton_detourage'] ?? null);
@@ -208,10 +208,10 @@ class VetementController extends Controller
             // transaction a tout annulé, mais les
             // fichiers sont déjà sur le disque, on les supprime pour ne pas
             // accumuler de fichiers orphelins
-            Storage::disk('public')->delete($chemin);
+            Storage::disk('local')->delete($chemin);
 
             if ($cheminDetoure !== null) {
-                Storage::disk('public')->delete($cheminDetoure);
+                Storage::disk('local')->delete($cheminDetoure);
             }
 
             throw $e;
@@ -284,13 +284,13 @@ class VetementController extends Controller
         $jeton = Str::random(40);
         $chemin = self::DOSSIER_TEMPORAIRE . "/{$jeton}.png";
 
-        Storage::disk('public')->put($chemin, $png);
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
-        $disque = Storage::disk('public');
+        Storage::disk('local')->put($chemin, $png);
 
         return [
             'reussi' => true,
-            'url' => $disque->url($chemin),
+            // Le disque prive n a pas d URL : l apercu passe par une
+            // route protegee, comme les photos definitives
+            'url' => route('detourages.show', ['jeton' => $jeton]),
             'jeton' => $jeton,
         ];
     }
@@ -310,12 +310,12 @@ class VetementController extends Controller
 
         $temporaire = self::DOSSIER_TEMPORAIRE . "/{$jeton}.png";
 
-        if (!Storage::disk('public')->exists($temporaire)) {
+        if (!Storage::disk('local')->exists($temporaire)) {
             return null;
         }
 
         $definitif = self::DOSSIER_DEFINITIF . "/{$jeton}.png";
-        Storage::disk('public')->move($temporaire, $definitif);
+        Storage::disk('local')->move($temporaire, $definitif);
 
         return $definitif;
     }
@@ -327,7 +327,7 @@ class VetementController extends Controller
      */
     private function nettoyerDetouragesAbandonnes(): void
     {
-        $disque = Storage::disk('public');
+        $disque = Storage::disk('local');
         $limite = now()->subHours(2)->getTimestamp();
 
         foreach ($disque->files(self::DOSSIER_TEMPORAIRE) as $fichier) {

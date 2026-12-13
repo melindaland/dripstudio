@@ -1,10 +1,28 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
+  /**
+   * Bouche les deux angles a l'exterieur des arrondis
+   * Sans lui, le contenu qui defile apparait dans les coins
+   */
+  socle: {},
   barre: {
     flexDirection: "row",
     alignItems: "center",
-    paddingTop: 8,
+    paddingTop: 12,
+  },
+  /**
+   * Hauteur egale au rayon : les cotes sont entierement avales par la courbe,
+   * il ne reste aucun segment vertical droit le long de la barre
+   */
+  arc: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderTopWidth: 1,
   },
   cellule: {
     flex: 1,
