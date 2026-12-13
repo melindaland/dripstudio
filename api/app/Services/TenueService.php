@@ -23,15 +23,18 @@ use Illuminate\Support\Facades\DB;
 class TenueService
 {
     /**
-     * Compose une proposition et renvoie les pieces deja triees
+     * Compose une proposition adaptée à la météo, sans l'enregistrer.
      *
-     * L ordre du tableau est l ordre d empilement, de la peau vers
-     * l exterieur. Renvoie null si le dressing ne permet pas
-     * d habiller entierement quelqu'un a cette temperature
+     * Une pièce imposée reste dans la proposition même si sa plage de
+     * température ne correspond pas. Les autres pièces complètent les
+     * emplacements obligatoires et sont choisies selon la météo.
      */
-    public function proposer(float $temperature, bool $pluie = false, int $userId = 1): ?array
-    {
-        // Les emplacements a remplir viennent de la base de données
+    public function proposer(
+        float $temperature,
+        bool $pluie = false,
+        int $userId = 1,
+        ?Vetement $vetementForce = null,
+    ): ?array {
         $obligatoires = Categorie::where('obligatoire', true)
             ->distinct()
             ->orderBy('emplacement')
@@ -40,20 +43,39 @@ class TenueService
 
         $pieces = [];
         $dejaCouverts = [];
+        $idsDejaChoisis = [];
+
+        if ($vetementForce !== null) {
+            $vetementForce->loadMissing(['categorie', 'images']);
+            $pieces[] = $vetementForce;
+            $idsDejaChoisis[] = $vetementForce->id;
+
+            if ($vetementForce->categorie !== null) {
+                $dejaCouverts[] = $vetementForce->categorie->emplacement;
+                if ($vetementForce->categorie->emplacement_secondaire) {
+                    $dejaCouverts[] = $vetementForce->categorie->emplacement_secondaire;
+                }
+            }
+        }
 
         foreach ($obligatoires as $emplacement) {
             if (in_array($emplacement, $dejaCouverts, true)) {
                 continue;
             }
 
-            $piece = $this->choisir($emplacement, $temperature, $userId);
+            $piece = $this->choisir(
+                $emplacement,
+                $temperature,
+                $userId,
+                idsExclus: $idsDejaChoisis,
+            );
 
-            // Mieux vaut ne rien proposer qu'une tenue incomplete
             if ($piece === null) {
                 return null;
             }
 
             $pieces[] = $piece;
+            $idsDejaChoisis[] = $piece->id;
             $dejaCouverts[] = $emplacement;
 
             if ($piece->categorie->emplacement_secondaire) {
@@ -61,16 +83,22 @@ class TenueService
             }
         }
 
-        // La couche exterieure n est pas obligatoire, on l ajoute
-        // seulement si une piece convient a la temperature
-        $exterieur = $this->choisir('exterieur', $temperature, $userId, $pluie);
-        if ($exterieur !== null) {
-            $pieces[] = $exterieur;
+        if (!in_array('exterieur', $dejaCouverts, true)) {
+            $exterieur = $this->choisir(
+                'exterieur',
+                $temperature,
+                $userId,
+                pluie: $pluie,
+                idsExclus: $idsDejaChoisis,
+            );
+
+            if ($exterieur !== null) {
+                $pieces[] = $exterieur;
+            }
         }
 
-        // La couche donne l ordre d empilement, 1 au contact de la peau
         return collect($pieces)
-            ->sortBy(fn(Vetement $v) => $v->categorie->couche)
+            ->sortBy(fn(Vetement $vetement) => $vetement->categorie->couche)
             ->values()
             ->all();
     }
@@ -113,9 +141,11 @@ class TenueService
         float $temperature,
         int $userId,
         bool $pluie = false,
+        array $idsExclus = [],
     ): ?Vetement {
         $base = fn() => Vetement::query()
             ->where('user_id', $userId)
+            ->when($idsExclus !== [], fn($query) => $query->whereNotIn('id', $idsExclus))
             ->with(['categorie', 'images'])
             ->pourEmplacement($emplacement)
             ->adapteA($temperature);

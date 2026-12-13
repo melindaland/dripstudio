@@ -7,6 +7,7 @@ use App\Http\Resources\TenueResource;
 use App\Http\Resources\VetementResource;
 use App\Models\Profil;
 use App\Models\Tenue;
+use App\Models\Vetement;
 use App\Services\MeteoService;
 use App\Services\TenueService;
 use Illuminate\Http\JsonResponse;
@@ -86,7 +87,20 @@ class TenueController extends Controller
         $donnees = $request->validate([
             'latitude'  => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'vetement_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ]);
+
+        $vetementForce = null;
+        if (!empty($donnees['vetement_id'])) {
+            $vetementForce = Vetement::query()
+                ->where('user_id', 1)
+                ->with(['categorie', 'images'])
+                ->find($donnees['vetement_id']);
+
+            if ($vetementForce === null) {
+                return response()->json(['message' => 'Vêtement introuvable.'], 404);
+            }
+        }
 
         $profil = Profil::where('user_id', 1)->first();
         $latitude  = $donnees['latitude']  ?? $profil?->latitude;
@@ -105,6 +119,7 @@ class TenueController extends Controller
         $pieces = $tenues->proposer(
             temperature: $releve['temperature'],
             pluie: $releve['pluie'],
+            vetementForce: $vetementForce,
         );
 
         if ($pieces === null) {
@@ -114,15 +129,32 @@ class TenueController extends Controller
             ], 422);
         }
 
+        $avertissement = null;
+        if (
+            $vetementForce !== null
+            && (
+                $releve['temperature'] < $vetementForce->temp_min
+                || $releve['temperature'] > $vetementForce->temp_max
+            )
+        ) {
+            $avertissement = sprintf(
+                'La pièce choisie est prévue pour %d à %d °C, mais il fait %.0f °C. Elle est conservée dans la tenue.',
+                $vetementForce->temp_min,
+                $vetementForce->temp_max,
+                $releve['temperature'],
+            );
+        }
+
         return response()->json(
             [
                 'data' => [
-                    // L ordre du tableau est l ordre d empilement
-                    'pieces'   => VetementResource::collection(collect($pieces)),
+                    // L'ordre du tableau est l'ordre d'empilement.
+                    'pieces' => VetementResource::collection(collect($pieces)),
                     'contexte' => [
                         'temperature' => $releve['temperature'],
                         'description' => $releve['description'],
                     ],
+                    'avertissement' => $avertissement,
                 ],
                 'meteo' => $releve,
             ],
