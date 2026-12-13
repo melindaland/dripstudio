@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Bouton } from "@/components/ui/Bouton";
 import { COULEURS } from "@/constants/couleurs-vetements";
 import { DetailsVetementForm } from "@/features/ajouter/components/DetailsVetementForm";
 import { PhotoCaptureSection } from "@/features/ajouter/components/PhotoCaptureSection";
@@ -25,7 +26,6 @@ export default function AjouterScreen() {
   const palette = couleurDetectee
     ? [couleurDetectee, ...COULEURS]
     : COULEURS;
-  const boutonDesactive = !capture.formulaireComplet || capture.envoiEnCours;
 
   return (
     <SafeAreaView style={styles.conteneur} edges={["top", "bottom"]}>
@@ -39,29 +39,13 @@ export default function AjouterScreen() {
       </ScrollView>
 
       <View style={styles.pied}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={boutonDesactive}
+        <Bouton
+          libelle="Ajouter au dressing"
+          pleineLargeur
+          desactive={!capture.formulaireComplet}
+          chargement={capture.envoiEnCours}
           onPress={capture.enregistrer}
-          style={({ pressed }) => [
-            styles.boutonValider,
-            boutonDesactive && styles.boutonValiderDesactive,
-            pressed && !boutonDesactive && styles.presse,
-          ]}
-        >
-          {capture.envoiEnCours ? (
-            <ActivityIndicator color={couleurs.texteSecondaire} />
-          ) : (
-            <Text
-              style={[
-                styles.boutonValiderTexte,
-                boutonDesactive && styles.boutonValiderTexteDesactive,
-              ]}
-            >
-              Ajouter au dressing
-            </Text>
-          )}
-        </Pressable>
+        />
       </View>
     </SafeAreaView>
   );
