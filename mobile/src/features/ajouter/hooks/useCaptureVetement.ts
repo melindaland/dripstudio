@@ -5,7 +5,7 @@ import { Alert } from "react-native";
 
 import { api } from "@/services/api";
 import { analyserVetement, enregistrerVetement } from "@/features/ajouter/services/captureVetementApi";
-import type { Categorie } from "@/types/dripstudio";
+import type { Categorie } from "@/features/ajouter/types";
 
 const OPTIONS_PHOTO: ImagePicker.ImagePickerOptions = {
   mediaTypes: ["images"],

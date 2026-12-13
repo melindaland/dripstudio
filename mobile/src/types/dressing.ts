@@ -10,6 +10,7 @@ export type Vetement = {
   impermeable: boolean;
   coupe_vent: boolean;
   categorie: {
+    id: number;
     nom: string;
     emplacement: string;
   } | null;

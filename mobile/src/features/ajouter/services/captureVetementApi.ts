@@ -1,5 +1,5 @@
 import { api } from "@/services/api";
-import type { Analyse } from "@/types/dripstudio";
+import type { Analyse } from "@/features/ajouter/types";
 
 type DonneesVetement = {
   photoUri: string;

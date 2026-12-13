@@ -66,6 +66,7 @@ export default function RootLayout() {
           <Stack.Screen name="tenue/[id]" />
           <Stack.Screen name="vetement/[id]" />
           <Stack.Screen name="generation/[vetementId]" />
+          <Stack.Screen name="modifier-vetement/[id]" />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

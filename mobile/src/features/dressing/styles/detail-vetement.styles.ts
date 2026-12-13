@@ -21,6 +21,16 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  boutonModifier: {
+    position: "absolute",
+    top: 16,
+    right: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   legendePhoto: { position: "absolute", bottom: 12, fontSize: 12 },
   contenu: { padding: 20, paddingBottom: 32, gap: 16 },
   titreLigne: {

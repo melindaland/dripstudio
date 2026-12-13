@@ -72,6 +72,19 @@ export default function DetailVetementScreen() {
           >
             <Text style={{ color: couleurs.texte, fontSize: 24 }}>‹</Text>
           </Pressable>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/modifier-vetement/[id]",
+                params: { id: String(vetement.id) },
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel="Modifier ce vêtement"
+            style={[styles.boutonModifier, { backgroundColor: couleurs.surface }]}
+          >
+            <Text style={{ color: couleurs.texte, fontSize: 20 }}>✎</Text>
+          </Pressable>
           {vetement.photo_url ? (
             <Text style={[styles.legendePhoto, { color: couleurs.surface }]}>
               Photo du vêtement

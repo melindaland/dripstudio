@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { MOTIFS } from "@/constants/motifs";
-import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
+import type { FormulaireVetement } from "@/features/ajouter/types/formulaireVetement";
 import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
 import { useTheme } from "@/theme/useTheme";
 
 type Couleur = { nom: string; hex: string };
 type Props = {
-  capture: CaptureVetementController;
+  capture: FormulaireVetement;
   palette: Couleur[];
 };
 
@@ -143,11 +143,11 @@ export function DetailsVetementForm({ capture, palette }: Props) {
         </View>
       </View>
 
-      {capture.photoUri && (
+      {capture.photoUri && capture.viderFormulaire ? (
         <Pressable onPress={capture.viderFormulaire} style={styles.lienZone}>
           <Text style={styles.lien}>Tout recommencer</Text>
         </Pressable>
-      )}
+      ) : null}
     </>
   );
 }
