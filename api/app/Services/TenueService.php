@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Categorie;
 use App\Models\Tenue;
 use App\Models\Vetement;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,7 +33,6 @@ class TenueService
     public function proposer(
         float $temperature,
         bool $pluie = false,
-        int $userId = 1,
         ?Vetement $vetementForce = null,
     ): ?array {
         $obligatoires = Categorie::where('obligatoire', true)
@@ -66,7 +66,6 @@ class TenueService
             $piece = $this->choisir(
                 $emplacement,
                 $temperature,
-                $userId,
                 idsExclus: $idsDejaChoisis,
             );
 
@@ -87,7 +86,6 @@ class TenueService
             $exterieur = $this->choisir(
                 'exterieur',
                 $temperature,
-                $userId,
                 pluie: $pluie,
                 idsExclus: $idsDejaChoisis,
             );
@@ -112,11 +110,10 @@ class TenueService
         array $vetementIds,
         float $temperature,
         ?string $descriptionMeteo = null,
-        int $userId = 1,
     ): Tenue {
-        return DB::transaction(function () use ($vetementIds, $temperature, $descriptionMeteo, $userId) {
+        return DB::transaction(function () use ($vetementIds, $temperature, $descriptionMeteo) {
             $tenue = Tenue::create([
-                'user_id'                => $userId,
+                'user_id'                => Auth::id(),
                 'temperature_generation' => $temperature,
                 'description_meteo'      => $descriptionMeteo,
                 'est_favori'             => false,
@@ -139,12 +136,10 @@ class TenueService
     private function choisir(
         string $emplacement,
         float $temperature,
-        int $userId,
         bool $pluie = false,
         array $idsExclus = [],
     ): ?Vetement {
         $base = fn() => Vetement::query()
-            ->where('user_id', $userId)
             ->when($idsExclus !== [], fn($query) => $query->whereNotIn('id', $idsExclus))
             ->with(['categorie', 'images'])
             ->pourEmplacement($emplacement)

@@ -42,8 +42,7 @@ function Barre() {
       style={[
         styles.barre,
         {
-          backgroundColor: couleurs.surface,
-          borderTopColor: couleurs.bordure,
+          backgroundColor: couleurs.fond,
           paddingBottom: Math.max(insets.bottom, 10),
         },
       ]}
@@ -58,9 +57,14 @@ function Barre() {
               onPress={() => router.navigate(chemin)}
               accessibilityRole="button"
               accessibilityLabel={libelle}
-              style={({ pressed }) => [styles.cellule, pressed && styles.presse]}
+              style={({ pressed }) => [
+                styles.cellule,
+                pressed && styles.presse,
+              ]}
             >
-              <View style={[styles.bulle, { backgroundColor: couleurs.boutonFond }]}>
+              <View
+                style={[styles.bulle, { backgroundColor: couleurs.boutonFond }]}
+              >
                 <Icone
                   width={26}
                   height={26}
@@ -72,26 +76,27 @@ function Barre() {
           );
         }
 
+        /**
+         * lien vaut olive en apparence claire et lime en sombre
+         */
+        const teinte = actif ? couleurs.lien : couleurs.ongletInactif;
+
         return (
           <Pressable
             key={chemin}
             onPress={() => router.navigate(chemin)}
             accessibilityRole="button"
+            accessibilityState={{ selected: actif }}
             accessibilityLabel={libelle}
             style={({ pressed }) => [styles.cellule, pressed && styles.presse]}
           >
-            <Icone
-              width={24}
-              height={24}
-              color={actif ? couleurs.texte : couleurs.ongletInactif}
-              strokeWidth={1.8}
-            />
+            <Icone width={24} height={24} color={teinte} strokeWidth={1.8} />
             <Text
               style={[
                 styles.libelle,
                 {
                   fontFamily: actif ? familles.corpsGras : familles.corps,
-                  color: actif ? couleurs.texte : couleurs.ongletInactif,
+                  color: teinte,
                 },
               ]}
             >

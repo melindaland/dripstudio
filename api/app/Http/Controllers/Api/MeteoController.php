@@ -27,7 +27,7 @@ class MeteoController extends Controller
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
-        $profil = Profil::where('user_id', 1)->first();
+        $profil = Profil::first();
 
         $latitude  = $donnees['latitude']  ?? $profil?->latitude;
         $longitude = $donnees['longitude'] ?? $profil?->longitude;

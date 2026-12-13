@@ -10,6 +10,7 @@ use App\Models\Vetement;
 use App\Services\DetourageService;
 use App\Services\ScanVetementService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,6 @@ class VetementController extends Controller
     public function show(int $vetement): JsonResponse
     {
         $piece = Vetement::query()
-            ->where('user_id', 1)
             ->with(['categorie', 'images'])
             ->findOrFail($vetement);
 
@@ -84,7 +84,6 @@ class VetementController extends Controller
     public function update(UpdateVetementRequest $request, int $vetement): JsonResponse
     {
         $piece = Vetement::query()
-            ->where('user_id', 1)
             ->with(['images'])
             ->findOrFail($vetement);
 
@@ -149,7 +148,6 @@ class VetementController extends Controller
     public function destroy(int $vetement): JsonResponse
     {
         $piece = Vetement::query()
-            ->where('user_id', 1)
             ->findOrFail($vetement);
 
         $piece->delete();
@@ -179,7 +177,7 @@ class VetementController extends Controller
             $vetement = DB::transaction(function () use ($donnees, $chemin, $cheminDetoure) {
 
                 $vetement = Vetement::create([
-                    'user_id'      => 1,
+                    'user_id'      => Auth::id(),
                     'categorie_id' => $donnees['categorie_id'],
                     'nom'          => $donnees['nom'],
                     'couleur_hex'  => $donnees['couleur_hex'] ?? null,

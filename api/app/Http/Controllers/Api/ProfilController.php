@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Profil;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
 class ProfilController extends Controller
@@ -14,7 +15,7 @@ class ProfilController extends Controller
      */
     public function show(): JsonResponse
     {
-        $profil = Profil::firstOrCreate(['user_id' => 1]);
+        $profil = Profil::firstOrCreate(['user_id' => Auth::id()]);
 
         return $this->reponse($profil);
     }
@@ -34,7 +35,7 @@ class ProfilController extends Controller
             'longitude'   => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
         ]);
 
-        $profil = Profil::firstOrCreate(['user_id' => 1]);
+        $profil = Profil::firstOrCreate(['user_id' => Auth::id()]);
         $profil->fill($donnees)->save();
 
         return $this->reponse($profil->fresh());

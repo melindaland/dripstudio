@@ -38,7 +38,6 @@ class UpdateVetementRequest extends FormRequest
             $id = $this->route('vetement');
 
             $vetement = Vetement::query()
-                ->where('user_id', 1)
                 ->find($id);
 
             if (!$vetement) {

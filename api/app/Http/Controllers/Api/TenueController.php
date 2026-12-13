@@ -26,7 +26,6 @@ class TenueController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $tenues = Tenue::query()
-            ->where('user_id', 1)
             ->with(['vetements.categorie', 'vetements.images'])
             ->when(
                 $request->boolean('favoris'),
@@ -44,7 +43,6 @@ class TenueController extends Controller
     public function show(int $tenue): JsonResponse
     {
         $piece = Tenue::query()
-            ->where('user_id', 1)
             ->with(['vetements.categorie', 'vetements.images'])
             ->findOrFail($tenue);
 
@@ -61,7 +59,6 @@ class TenueController extends Controller
         ]);
 
         $piece = Tenue::query()
-            ->where('user_id', 1)
             ->findOrFail($tenue);
 
         $piece->update([
@@ -93,7 +90,6 @@ class TenueController extends Controller
         $vetementForce = null;
         if (!empty($donnees['vetement_id'])) {
             $vetementForce = Vetement::query()
-                ->where('user_id', 1)
                 ->with(['categorie', 'images'])
                 ->find($donnees['vetement_id']);
 
@@ -102,7 +98,7 @@ class TenueController extends Controller
             }
         }
 
-        $profil = Profil::where('user_id', 1)->first();
+        $profil = Profil::first();
         $latitude  = $donnees['latitude']  ?? $profil?->latitude;
         $longitude = $donnees['longitude'] ?? $profil?->longitude;
 
@@ -208,7 +204,6 @@ class TenueController extends Controller
 
         [$port, $nouveauPort] = DB::transaction(function () use ($tenue, $date, $donnees) {
             $piece = Tenue::query()
-                ->where('user_id', 1)
                 ->with('vetements')
                 ->findOrFail($tenue);
 

@@ -1,6 +1,7 @@
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { EnteteEncre } from "@/components/ui/EnteteEncre";
 import LooksEnregistres from "@/features/accueil/components/LooksEnregistres";
 import { CarteMeteo } from "@/features/accueil/components/CarteMeteo";
 import { EnteteAccueil } from "@/features/accueil/components/EnteteAccueil";
@@ -32,33 +33,39 @@ export default function Accueil() {
       edges={["top"]}
     >
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnteteAccueil date={date} pseudo={profil?.pseudo} />
-        <CarteMeteo
-          meteo={meteo}
-          chargement={meteoQuery.isLoading}
-          erreur={meteoQuery.isError}
-          onReessayer={() => void meteoQuery.refetch()}
-        />
-        <LookDuJour
-          proposition={proposition}
-          meteoDisponible={Boolean(meteo)}
-          generationEnCours={generation.isPending}
-          enregistrementEnCours={enregistrement.isPending}
-          dejaEnregistre={enregistrement.isSuccess}
-          onGenerer={() => generation.mutate()}
-          onRegenerer={() => {
-            enregistrement.reset();
-            generation.mutate();
-          }}
-          onEnregistrer={(look) => enregistrement.mutate(look)}
-        />
-        <PiecesOubliees
-          pieces={oublieesQuery.data ?? []}
-          chargement={oublieesQuery.isLoading}
-          erreur={oublieesQuery.isError}
-          onReessayer={() => void oublieesQuery.refetch()}
-        />
-        <LooksEnregistres />
+        {/* Le bloc defile avec le contenu, il est donc dans le ScrollView */}
+        <EnteteEncre>
+          <EnteteAccueil date={date} pseudo={profil?.pseudo} />
+          <CarteMeteo
+            meteo={meteo}
+            chargement={meteoQuery.isLoading}
+            erreur={meteoQuery.isError}
+            onReessayer={() => void meteoQuery.refetch()}
+          />
+        </EnteteEncre>
+
+        <View style={styles.corps}>
+          <LookDuJour
+            proposition={proposition}
+            meteoDisponible={Boolean(meteo)}
+            generationEnCours={generation.isPending}
+            enregistrementEnCours={enregistrement.isPending}
+            dejaEnregistre={enregistrement.isSuccess}
+            onGenerer={() => generation.mutate()}
+            onRegenerer={() => {
+              enregistrement.reset();
+              generation.mutate();
+            }}
+            onEnregistrer={(look) => enregistrement.mutate(look)}
+          />
+          <PiecesOubliees
+            pieces={oublieesQuery.data ?? []}
+            chargement={oublieesQuery.isLoading}
+            erreur={oublieesQuery.isError}
+            onReessayer={() => void oublieesQuery.refetch()}
+          />
+          <LooksEnregistres />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

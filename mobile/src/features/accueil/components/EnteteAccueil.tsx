@@ -16,34 +16,48 @@ export function EnteteAccueil({ date, pseudo }: Props) {
 
   return (
     <View style={styles.entete}>
-      <View style={styles.enteteTexte}>
-        <Text style={[styles.date, { color: couleurs.texteSecondaire }]}>
-          {date}
-        </Text>
+      <View style={styles.enteteLigne}>
         <Text
           style={[
-            styles.bonjour,
-            { color: couleurs.texte, fontFamily: familles.titre },
+            styles.date,
+            { color: couleurs.surEncreDoux, fontFamily: familles.corpsGras },
           ]}
         >
-          Bonjour{pseudo ? ` ${pseudo}` : ""}
+          {date}
         </Text>
+
+        <View style={styles.actionsEntete}>
+          <BasculeTheme surFondSombre />
+          <Pressable
+            onPress={() => router.navigate("/profil")}
+            accessibilityRole="button"
+            accessibilityLabel="Ouvrir le profil"
+            style={[
+              styles.boutonProfil,
+              { backgroundColor: couleurs.surfaceSurEncre },
+            ]}
+          >
+            <User
+              width={21}
+              height={21}
+              color={couleurs.surEncre}
+              strokeWidth={1.8}
+            />
+          </Pressable>
+        </View>
       </View>
 
-      <View style={styles.actionsEntete}>
-        <BasculeTheme />
-        <Pressable
-          onPress={() => router.navigate("/profil")}
-          accessibilityRole="button"
-          accessibilityLabel="Ouvrir le profil"
-          style={[
-            styles.boutonProfil,
-            { backgroundColor: couleurs.surface2 },
-          ]}
-        >
-          <User width={21} height={21} color={couleurs.texte} strokeWidth={1.8} />
-        </Pressable>
-      </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[
+          styles.bonjour,
+          { color: couleurs.surEncre, fontFamily: familles.titre },
+        ]}
+      >
+        Bonjour{pseudo ? ` ${pseudo}` : ""}
+      </Text>
     </View>
   );
 }

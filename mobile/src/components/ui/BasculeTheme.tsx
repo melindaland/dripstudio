@@ -1,7 +1,6 @@
 import { HalfMoon, SmartphoneDevice, SunLight } from "iconoir-react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { sombre } from "@/theme/couleurs";
 import { usePreferenceTheme, type ModeTheme } from "@/theme/PreferenceTheme";
 import { useTheme } from "@/theme/useTheme";
 
@@ -16,7 +15,6 @@ const SEGMENTS = [
 }[];
 
 type Props = {
-  /** A poser quand la bascule est sur un en tete encre, comme sur le profil */
   surFondSombre?: boolean;
 };
 
@@ -24,13 +22,11 @@ export function BasculeTheme({ surFondSombre = false }: Props) {
   const { mode, definirMode } = usePreferenceTheme();
   const { couleurs } = useTheme();
 
-  /**
-   * Sur un en tete encre la piste doit rester sombre meme en apparence claire
-   * On emprunte alors les jetons de la palette sombre, jamais un hex ecrit ici
-   */
-  const fondPiste = surFondSombre ? sombre.surface2 : couleurs.surface2;
+  const fondPiste = surFondSombre
+    ? couleurs.surfaceSurEncre
+    : couleurs.surface2;
   const couleurInactive = surFondSombre
-    ? sombre.ongletInactif
+    ? couleurs.surEncreDoux
     : couleurs.ongletInactif;
 
   return (

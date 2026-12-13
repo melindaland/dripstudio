@@ -4,8 +4,7 @@ export const styles = StyleSheet.create({
   barre: {
     flexDirection: "row",
     alignItems: "center",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 10,
+    paddingTop: 8,
   },
   cellule: {
     flex: 1,
@@ -19,11 +18,12 @@ export const styles = StyleSheet.create({
   },
   libelle: {
     fontSize: 11,
+    letterSpacing: -0.1,
   },
   bulle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
   },
