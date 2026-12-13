@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
 import { badgeUsage } from "@/features/dressing/utils/badgeUsage";
 import type { Vetement } from "@/types/dressing";
@@ -12,10 +13,22 @@ export function CarteVetement({ vetement }: Props) {
   const { couleurs, familles } = useTheme();
 
   return (
-    <View style={[styles.carte, { backgroundColor: couleurs.surface }]}>
-      <View
-        style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }]}
-      >
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Voir ${vetement.nom}`}
+      onPress={() =>
+        router.push({
+          pathname: "/vetement/[id]",
+          params: { id: String(vetement.id) },
+        })
+      }
+      style={({ pressed }) => [
+        styles.carte,
+        { backgroundColor: couleurs.surface },
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }]}>
         {vetement.photo_url ? (
           <Image
             source={{ uri: vetement.photo_url }}
@@ -71,6 +84,6 @@ export function CarteVetement({ vetement }: Props) {
       >
         {badgeUsage(vetement)}
       </Text>
-    </View>
+    </Pressable>
   );
 }

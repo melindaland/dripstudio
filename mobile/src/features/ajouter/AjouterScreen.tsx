@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { COULEURS } from "@/constants/couleurs";
+import { COULEURS } from "@/constants/couleurs-vetements";
 import { DetailsVetementForm } from "@/features/ajouter/components/DetailsVetementForm";
 import { PhotoCaptureSection } from "@/features/ajouter/components/PhotoCaptureSection";
 import { useCaptureVetement } from "@/features/ajouter/hooks/useCaptureVetement";

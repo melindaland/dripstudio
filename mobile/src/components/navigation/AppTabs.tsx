@@ -16,11 +16,12 @@ const ONGLETS = [
 
 export default function AppTabs() {
   const cheminActuel = usePathname();
+  const masquerBarre = cheminActuel === "/ajouter";
 
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={() => (cheminActuel === "/ajouter" ? null : <Barre />)}
+      tabBar={() => (masquerBarre ? null : <Barre />)}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dressing" />

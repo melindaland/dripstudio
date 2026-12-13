@@ -1,3 +1,5 @@
+import type { Vetement } from "@/types/dressing";
+
 export type PieceTenue = {
   id: number;
   nom: string;
@@ -14,4 +16,13 @@ export type Tenue = {
     description: string | null;
   };
   pieces: PieceTenue[];
+};
+
+export type PropositionTenue = {
+  pieces: Vetement[];
+  contexte: {
+    temperature: number;
+    description: string | null;
+  };
+  avertissement?: string | null;
 };

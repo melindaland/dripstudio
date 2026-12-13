@@ -1,4 +1,4 @@
-export type Filtre = 'tous' | 'haut' | 'bas' | 'oubliees';
+export type Filtre = "tous" | "haut" | "bas" | "oubliees";
 
 export type Vetement = {
   id: number;
@@ -6,6 +6,9 @@ export type Vetement = {
   couleur_hex: string | null;
   motif: string | null;
   photo_url: string | null;
+  temperatures: { min: number; max: number };
+  impermeable: boolean;
+  coupe_vent: boolean;
   categorie: {
     nom: string;
     emplacement: string;
