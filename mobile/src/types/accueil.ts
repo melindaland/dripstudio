@@ -1,10 +1,3 @@
-export type Profil = {
-  pseudo: string | null;
-  ville_defaut: string | null;
-  latitude: string | number | null;
-  longitude: string | number | null;
-};
-
 export type Meteo = {
   temperature: number;
   ressenti: number;

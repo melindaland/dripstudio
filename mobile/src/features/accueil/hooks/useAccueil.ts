@@ -3,7 +3,8 @@ import * as Location from "expo-location";
 import { Alert } from "react-native";
 
 import { api } from "@/services/api";
-import type { Meteo, Profil, Proposition, Vetement } from "@/types/accueil";
+import type { Meteo, Proposition, Vetement } from "@/types/accueil";
+import type { Profil } from "@/types/profil";
 
 function messageErreur(erreur: unknown, secours: string): string {
   const reponse = erreur as { response?: { data?: { message?: string } } };
