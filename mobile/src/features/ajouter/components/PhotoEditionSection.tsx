@@ -27,7 +27,7 @@ export function PhotoEditionSection({
         <Image source={{ uri: photoUri }} contentFit="cover" style={styles.photo} />
       ) : (
         <View style={styles.contenuPhoto}>
-          <Shirt width={42} height={42} color={couleurs.lien} strokeWidth={1.7} />
+          <Shirt width={42} height={42} color={couleurs.lien} strokeWidth={1.8} />
           <Text style={{ color: couleurs.texteSecondaire, fontFamily: familles.corps }}>
             Aucune photo
           </Text>
@@ -41,7 +41,7 @@ export function PhotoEditionSection({
           accessibilityLabel="Retour au vêtement"
           style={[styles.boutonPhoto, { backgroundColor: couleurs.surface }]}
         >
-          <ArrowLeft width={20} height={20} color={couleurs.texte} />
+          <ArrowLeft width={20} height={20} color={couleurs.texte} strokeWidth={1.8} />
         </Pressable>
         <Text style={[styles.titrePhoto, { color: couleurs.texte, fontFamily: familles.titre }]}>
           Modifier une pièce
@@ -59,7 +59,7 @@ export function PhotoEditionSection({
           accessibilityLabel="Remplacer avec une photo"
           style={[styles.boutonPhoto, { backgroundColor: couleurs.boutonFond }]}
         >
-          <Camera width={20} height={20} color={couleurs.boutonIcone} />
+          <Camera width={20} height={20} color={couleurs.boutonIcone} strokeWidth={1.8} />
         </Pressable>
         <Pressable
           onPress={onPhotoGalerie}
@@ -67,7 +67,7 @@ export function PhotoEditionSection({
           accessibilityLabel="Remplacer depuis la galerie"
           style={[styles.boutonPhoto, { backgroundColor: couleurs.surface }]}
         >
-          <MediaImage width={20} height={20} color={couleurs.texte} />
+          <MediaImage width={20} height={20} color={couleurs.texte} strokeWidth={1.8} />
         </Pressable>
       </View>
     </View>

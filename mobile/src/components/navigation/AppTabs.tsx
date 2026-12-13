@@ -65,7 +65,7 @@ function Barre() {
                   width={26}
                   height={26}
                   color={couleurs.boutonIcone}
-                  strokeWidth={2}
+                  strokeWidth={1.8}
                 />
               </View>
             </Pressable>
@@ -84,7 +84,7 @@ function Barre() {
               width={24}
               height={24}
               color={actif ? couleurs.texte : couleurs.ongletInactif}
-              strokeWidth={actif ? 2.2 : 1.6}
+              strokeWidth={1.8}
             />
             <Text
               style={[

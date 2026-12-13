@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import type { Tenue } from "@/types/tenues";
@@ -27,7 +28,8 @@ export function CarteLookEnregistre({ tenue }: Props) {
         })
       }
       accessibilityRole="button"
-      style={styles.carte}
+      accessibilityLabel={`Voir le détail de ${titre}`}
+      style={({ pressed }) => [styles.carte, pressed && { opacity: 0.78 }]}
     >
       <View
         style={[styles.photoZone, { backgroundColor: couleurs.sauge }]}
@@ -56,20 +58,24 @@ export function CarteLookEnregistre({ tenue }: Props) {
       >
         {titre}
       </Text>
-      <Text
-        numberOfLines={1}
-        style={{
-          color: couleurs.texteSecondaire,
-          fontFamily: familles.corps,
-          fontSize: 12,
-        }}
-      >
-        {tenue.pieces.length} pièces
-        {tenue.contexte.temperature != null
-          ? ` · ${Math.round(Number(tenue.contexte.temperature))}°`
-          : ""}
-        {tenue.est_favori ? " · ♥" : ""}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        <Text
+          numberOfLines={1}
+          style={{
+            color: couleurs.texteSecondaire,
+            fontFamily: familles.corps,
+            fontSize: 12,
+          }}
+        >
+          {tenue.pieces.length} pièces
+          {tenue.contexte.temperature != null
+            ? ` · ${Math.round(Number(tenue.contexte.temperature))}°`
+            : ""}
+        </Text>
+        {tenue.est_favori ? (
+          <HeartSolid width={13} height={13} color={couleurs.lien} strokeWidth={1.7} />
+        ) : null}
+      </View>
     </Pressable>
   );
 }

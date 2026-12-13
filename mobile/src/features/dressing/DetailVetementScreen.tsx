@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { ArrowLeft, EditPencil } from "iconoir-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -70,7 +71,12 @@ export default function DetailVetementScreen() {
             accessibilityLabel="Retour au dressing"
             style={[styles.boutonRetour, { backgroundColor: couleurs.surface }]}
           >
-            <Text style={{ color: couleurs.texte, fontSize: 24 }}>‹</Text>
+            <ArrowLeft
+              width={22}
+              height={22}
+              color={couleurs.texte}
+              strokeWidth={1.8}
+            />
           </Pressable>
           <Pressable
             onPress={() =>
@@ -83,7 +89,12 @@ export default function DetailVetementScreen() {
             accessibilityLabel="Modifier ce vêtement"
             style={[styles.boutonModifier, { backgroundColor: couleurs.surface }]}
           >
-            <Text style={{ color: couleurs.texte, fontSize: 20 }}>✎</Text>
+            <EditPencil
+              width={20}
+              height={20}
+              color={couleurs.texte}
+              strokeWidth={1.8}
+            />
           </Pressable>
           {vetement.photo_url ? (
             <Text style={[styles.legendePhoto, { color: couleurs.surface }]}>

@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
   etatMeteo: { minHeight: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   ligneMeteo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   villeZone: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconeMeteo: { fontSize: 27 },
+  iconeMeteo: { width: 28, height: 28 },
   ville: { fontSize: 18 },
   texteMeteo: { fontSize: 14 },
   temperature: { fontSize: 32 },

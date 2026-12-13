@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import type { Tenue } from "@/types/tenues";
@@ -48,7 +49,7 @@ export function CarteTenue({ tenue }: Props) {
           </Text>
         )}
         {tenue.est_favori && (
-          <Text style={[styles.coeur, { color: couleurs.lime }]}>♥</Text>
+          <HeartSolid width={18} height={18} color={couleurs.lime} strokeWidth={1.8} style={styles.coeur} />
         )}
       </View>
 

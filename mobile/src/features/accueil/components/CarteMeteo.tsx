@@ -1,4 +1,5 @@
 import { ActivityIndicator, Text, View } from "react-native";
+import { Cloud, CloudSunny, Rain, SunLight } from "iconoir-react-native";
 
 import type { Meteo } from "@/types/accueil";
 import { useTheme } from "@/theme/useTheme";
@@ -14,6 +15,14 @@ export function CarteMeteo({ meteo, chargement, erreur }: Props) {
   const { couleurs, familles, sombreActif } = useTheme();
   const fond = sombreActif ? couleurs.surface : couleurs.texte;
   const texte = sombreActif ? couleurs.texte : couleurs.fond;
+  const IconeMeteo =
+    meteo?.code === 0
+      ? SunLight
+      : meteo?.code === 1 || meteo?.code === 2
+        ? CloudSunny
+        : (meteo?.pluie_probabilite ?? 0) > 35
+          ? Rain
+          : Cloud;
 
   return (
     <View style={[styles.carteMeteo, { backgroundColor: fond }]}>
@@ -34,9 +43,12 @@ export function CarteMeteo({ meteo, chargement, erreur }: Props) {
         <>
           <View style={styles.ligneMeteo}>
             <View style={styles.villeZone}>
-              <Text style={[styles.iconeMeteo, { color: couleurs.lime }]}>
-                {meteo.code === 0 || meteo.code === 1 ? "☀" : "☁"}
-              </Text>
+              <IconeMeteo
+                width={28}
+                height={28}
+                color={couleurs.lime}
+                strokeWidth={1.8}
+              />
               <View>
                 <Text
                   style={[

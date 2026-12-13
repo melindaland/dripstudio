@@ -48,7 +48,7 @@ export function PhotoCaptureSection({ capture }: Props) {
               width={44}
               height={44}
               color={couleurs.lien}
-              strokeWidth={1.7}
+              strokeWidth={1.8}
             />
             <Text style={styles.instructionPhoto}>
               Capturer ou choisir une photo.
@@ -74,7 +74,7 @@ export function PhotoCaptureSection({ capture }: Props) {
         </View>
 
         <View style={styles.badgeDetection}>
-          <Check width={13} height={13} color={couleurs.lime} strokeWidth={2.2} />
+          <Check width={13} height={13} color={couleurs.lime} strokeWidth={1.8} />
           <Text style={styles.badgeDetectionTexte}>{libelleDetection}</Text>
         </View>
 

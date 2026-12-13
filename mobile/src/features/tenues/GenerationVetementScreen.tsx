@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { ArrowLeft } from "iconoir-react-native";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -29,7 +30,12 @@ export default function GenerationVetementScreen() {
           accessibilityLabel="Retour au vêtement"
           style={[styles.boutonRetour, { backgroundColor: couleurs.surface2 }]}
         >
-          <Text style={{ color: couleurs.texte, fontSize: 24 }}>‹</Text>
+          <ArrowLeft
+            width={22}
+            height={22}
+            color={couleurs.texte}
+            strokeWidth={1.8}
+          />
         </Pressable>
         <Text style={[styles.titre, { color: couleurs.texte, fontFamily: familles.titre }]}>
           Look du jour

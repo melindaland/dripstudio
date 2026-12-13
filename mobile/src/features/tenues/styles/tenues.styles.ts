@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   photo: { width: "100%", height: "100%" },
-  coeur: { position: "absolute", top: 8, right: 10, fontSize: 22 },
+  coeur: { position: "absolute", top: 8, right: 10 },
   vide: {
     alignItems: "center",
     paddingHorizontal: 22,

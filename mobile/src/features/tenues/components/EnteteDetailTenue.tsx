@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { ArrowLeft, Heart, HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";
@@ -16,6 +17,7 @@ export function EnteteDetailTenue({
   onBasculerFavori,
 }: Props) {
   const { couleurs, familles } = useTheme();
+  const IconeFavori = estFavori ? HeartSolid : Heart;
 
   return (
     <View style={styles.entete}>
@@ -24,7 +26,12 @@ export function EnteteDetailTenue({
         accessibilityRole="button"
         accessibilityLabel="Retour"
       >
-        <Text style={{ color: couleurs.texte, fontSize: 28 }}>‹</Text>
+        <ArrowLeft
+          width={22}
+          height={22}
+          color={couleurs.texte}
+          strokeWidth={1.8}
+        />
       </Pressable>
 
       <Text
@@ -44,9 +51,12 @@ export function EnteteDetailTenue({
           estFavori ? "Retirer des favoris" : "Ajouter aux favoris"
         }
       >
-        <Text style={{ color: couleurs.lime, fontSize: 24 }}>
-          {estFavori ? "♥" : "♡"}
-        </Text>
+        <IconeFavori
+          width={23}
+          height={23}
+          color={couleurs.lime}
+          strokeWidth={1.8}
+        />
       </Pressable>
     </View>
   );

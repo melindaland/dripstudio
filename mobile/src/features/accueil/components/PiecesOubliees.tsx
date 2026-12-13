@@ -59,7 +59,21 @@ export function PiecesOubliees({ pieces, chargement, erreur }: Props) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.listeOubliees}>
             {pieces.map((piece) => (
-              <View key={piece.id} style={styles.cartePiece}>
+              <Pressable
+                key={piece.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Voir le détail de ${piece.nom}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/vetement/[id]",
+                    params: { id: String(piece.id) },
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.cartePiece,
+                  pressed && { opacity: 0.78 },
+                ]}
+              >
                 <View
                   style={[
                     styles.photoPiece,
@@ -112,7 +126,7 @@ export function PiecesOubliees({ pieces, chargement, erreur }: Props) {
                     ? "Jamais portée"
                     : `${piece.usage.nb_ports} port(s)`}
                 </Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         </ScrollView>

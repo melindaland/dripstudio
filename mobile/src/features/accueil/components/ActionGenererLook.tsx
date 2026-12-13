@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ArrowRight } from "iconoir-react-native";
 
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/accueil.styles";
@@ -32,9 +33,10 @@ export function ActionGenererLook({
           {generationEnCours ? (
             <ActivityIndicator color={couleurs.lime} />
           ) : (
-            <Text style={[styles.texteBouton, { color: couleurs.fond }]}>
-              Générer →
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={[styles.texteBouton, { color: couleurs.fond }]}>Générer</Text>
+              <ArrowRight width={18} height={18} color={couleurs.fond} strokeWidth={1.8} />
+            </View>
           )}
         </Pressable>
       </View>

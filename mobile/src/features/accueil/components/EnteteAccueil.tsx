@@ -38,7 +38,7 @@ export function EnteteAccueil({ date, pseudo }: Props) {
           { backgroundColor: couleurs.surface2 },
         ]}
       >
-        <User width={21} height={21} color={couleurs.texte} />
+        <User width={21} height={21} color={couleurs.texte} strokeWidth={1.8} />
       </Pressable>
     </View>
   );
