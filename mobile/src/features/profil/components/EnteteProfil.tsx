@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
+import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
+
 import type { StatistiquesProfil } from "@/features/profil/hooks/useStatistiquesProfil";
 import { useTheme } from "@/theme/useTheme";
 import { creerStylesProfil } from "../styles/profil.styles";
@@ -10,9 +12,10 @@ type Props = {
   statistiques: StatistiquesProfil | undefined;
   chargement: boolean;
   erreur: boolean;
+  onReessayer: () => void;
 };
 
-export function EnteteProfil({ pseudo, statistiques, chargement, erreur }: Props) {
+export function EnteteProfil({ pseudo, statistiques, chargement, erreur, onReessayer }: Props) {
   const { couleurs, familles } = useTheme();
   const styles = creerStylesProfil(couleurs, familles);
   const tauxRotation = statistiques && statistiques.nombrePieces > 0
@@ -53,9 +56,17 @@ export function EnteteProfil({ pseudo, statistiques, chargement, erreur }: Props
         />
       </View>
 
-      <View style={styles.conseilProfil}>
-        <Text style={styles.texteConseilProfil}>{message}</Text>
-      </View>
+      {erreur ? (
+        <MessageErreurCompacte
+          titre="Statistiques indisponibles"
+          message="Impossible de charger l’activité de votre dressing."
+          onReessayer={onReessayer}
+        />
+      ) : (
+        <View style={styles.conseilProfil}>
+          <Text style={styles.texteConseilProfil}>{message}</Text>
+        </View>
+      )}
     </View>
   );
 }

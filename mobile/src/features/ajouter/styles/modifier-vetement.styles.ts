@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
     justifyContent: "center",
   },
-  photo: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  photo: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   contenuPhoto: { alignItems: "center", justifyContent: "center", gap: 12 },
   entetePhoto: {
     position: "absolute",

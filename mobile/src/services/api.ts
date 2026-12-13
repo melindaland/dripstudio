@@ -7,12 +7,21 @@ import { create } from "axios";
 const baseURL = process.env.EXPO_PUBLIC_API_URL;
 
 /**
- * Vérfiication de la présence de l'URL de l'API 
+ * Échec immédiat plutôt que repli silencieux
  */
 if (!baseURL) {
   throw new Error(
     "EXPO_PUBLIC_API_URL est absente. Créez mobile/.env avec l'adresse de l'API, puis relancez avec npx expo start --clear",
   );
+}
+
+/**
+ * Le jeton de session, a ajouter a chaque requete
+ */
+let jetonCourant: string | null = null;
+
+export function definirJeton(jeton: string | null): void {
+  jetonCourant = jeton;
 }
 
 export const api = create({
@@ -21,9 +30,19 @@ export const api = create({
   timeout: 10000,
 
   headers: {
-    // Laravel répond en JSON quand on le lui demande
+    // Laravel répond en JSON quand on le lui demande explicitement
     Accept: "application/json",
   },
+});
+
+/**
+ * Ajoute le jeton à chaque requête
+ */
+api.interceptors.request.use((config) => {
+  if (jetonCourant) {
+    config.headers.Authorization = `Bearer ${jetonCourant}`;
+  }
+  return config;
 });
 
 /**
@@ -39,7 +58,7 @@ api.interceptors.response.use(
         erreur.response.data,
       );
     } else {
-      // Aucune réponse : serveur éteint, mauvaise adresse, réseau coupé
+      // Aucune réponse du au serveur éteint, mauvaise adresse, réseau coupé
       console.log(`[API] Serveur injoignable sur ${baseURL}`, erreur.message);
     }
     return Promise.reject(erreur);

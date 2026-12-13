@@ -1,8 +1,11 @@
+import { isAxiosError } from "axios";
 import { Image } from "expo-image";
 import { ArrowLeft, EditPencil } from "iconoir-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { EcranErreur } from "@/components/feedback/EcranErreur";
 
 import { useDetailVetement } from "@/features/dressing/hooks/useDetailVetement";
 import { useTheme } from "@/theme/useTheme";
@@ -24,19 +27,40 @@ export default function DetailVetementScreen() {
     );
   }
 
-  const vetement = vetementQuery.data;
-  if (vetementQuery.isError || !vetement) {
+  if (vetementQuery.isError) {
+    const statut = isAxiosError(vetementQuery.error)
+      ? vetementQuery.error.response?.status
+      : undefined;
+    if (statut === 404) {
+      return (
+        <EcranErreur
+          titre="Vêtement introuvable"
+          description="Cette pièce n’est peut-être plus dans votre dressing."
+          actionPrincipale={{ libelle: "Retour au dressing", onPress: () => router.back() }}
+          actionSecondaire={{ libelle: "Accueil", onPress: () => router.replace("/") }}
+        />
+      );
+    }
+
     return (
-      <View style={[styles.centre, { backgroundColor: couleurs.fond }]}>
-        <Text style={{ color: couleurs.texte, fontFamily: familles.corpsGras }}>
-          Vêtement introuvable.
-        </Text>
-        <Pressable onPress={() => router.back()}>
-          <Text style={{ color: couleurs.lien, fontFamily: familles.corpsGras }}>
-            Retour au dressing
-          </Text>
-        </Pressable>
-      </View>
+      <EcranErreur
+        titre="Vêtement indisponible"
+        description="Le détail de cette pièce n’a pas pu être chargé."
+        actionPrincipale={{ libelle: "Réessayer", onPress: () => void vetementQuery.refetch() }}
+        actionSecondaire={{ libelle: "Retour au dressing", onPress: () => router.back() }}
+      />
+    );
+  }
+
+  const vetement = vetementQuery.data;
+  if (!vetement) {
+    return (
+      <EcranErreur
+        titre="Vêtement introuvable"
+        description="Cette pièce n’est peut-être plus dans votre dressing."
+        actionPrincipale={{ libelle: "Retour au dressing", onPress: () => router.back() }}
+        actionSecondaire={{ libelle: "Accueil", onPress: () => router.replace("/") }}
+      />
     );
   }
 

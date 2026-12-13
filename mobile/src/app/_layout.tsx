@@ -7,21 +7,30 @@ import {
 import { Syne_700Bold, Syne_800ExtraBold } from "@expo-google-fonts/syne";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 
 import { EcranDemarrage } from "@/components/EcranDemarrage";
+import { AuthProvider, useAuth } from "../features/auth/AuthProvider";
 
 SplashScreen.preventAutoHideAsync();
 
 /**
- * Le queryclient est partagé par toute l'application
+ * Le queryClient est partagé par toute l'application
  */
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Réessaie 2 fois avant d'abandonnersi y a une coupure réseau
+      // Réessaie 2 fois avant d'abandonner, s'il y a une coupure réseau
       retry: 2,
 
       // Garde les données en cache pendant 5 minutes
@@ -29,6 +38,47 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+/** Les seuls écrans accessibles sans être connectée */
+const ECRANS_PUBLICS = ["connexion", "inscription"];
+
+/**
+ * Garde d'accès : redirige vers la connexion si la personne nest pas connecte
+ */
+function NavigationProtegee() {
+  const { utilisateur, verificationEnCours } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Tant qu'on relit le jeton rangé, rediriger serait prématuré
+    if (verificationEnCours) return;
+
+    const surUnEcranPublic = ECRANS_PUBLICS.includes(segments[0] ?? "");
+
+    if (!utilisateur && !surUnEcranPublic) {
+      router.replace("/connexion");
+    } else if (utilisateur && surUnEcranPublic) {
+      router.replace("/");
+    }
+  }, [utilisateur, verificationEnCours, segments, router]);
+
+  if (verificationEnCours) {
+    return null;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="connexion" />
+      <Stack.Screen name="inscription" />
+      <Stack.Screen name="tenue/[id]" />
+      <Stack.Screen name="vetement/[id]" />
+      <Stack.Screen name="generation/[vetementId]" />
+      <Stack.Screen name="modifier-vetement/[id]" />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -52,23 +102,16 @@ export default function RootLayout() {
     return null;
   }
 
-  /**
-   * Le Stack est la racine de la navigation
-   *
-   * (tabs) regroupe les cinq onglets et garde la barre visible
-   */
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-        <EcranDemarrage />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="tenue/[id]" />
-          <Stack.Screen name="vetement/[id]" />
-          <Stack.Screen name="generation/[vetementId]" />
-          <Stack.Screen name="modifier-vetement/[id]" />
-        </Stack>
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider
+          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+        >
+          <EcranDemarrage />
+          <NavigationProtegee />
+        </ThemeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -43,7 +43,7 @@ export function SectionInformations({ pseudo, ville, villeDeSecours, onChangePse
               {ville}
             </Text>
             <Text style={[styles.sourceVille, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>
-              {villeDeSecours ? "Ville de secours" : "GPS automatique"}
+              {villeDeSecours ? "Ville de secours" : "Localisation automatique"}
             </Text>
           </View>
         </View>

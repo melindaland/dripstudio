@@ -12,9 +12,11 @@ export type Profil = {
 };
 
 /**
- * Les seuls champs que l'écran Profil peut modifier
+ * ville_defaut est optionnelle : elle vient de la géolocalisation
+ * et non d'une saisie. Côté API, la règle sometimes accepte son absence
  */
 export type ProfilModifiable = Pick<
   Profil,
-  "pseudo" | "taille_haut" | "taille_bas" | "pointure" | "ville_defaut"
->;
+  "pseudo" | "taille_haut" | "taille_bas" | "pointure"
+> &
+  Partial<Pick<Profil, "ville_defaut">>;

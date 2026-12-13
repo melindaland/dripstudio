@@ -1,4 +1,6 @@
 import { ActivityIndicator, Text, View } from "react-native";
+
+import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
 import { Cloud, CloudSunny, Rain, SunLight } from "iconoir-react-native";
 
 import type { Meteo } from "@/types/accueil";
@@ -9,9 +11,10 @@ type Props = {
   meteo: Meteo | undefined;
   chargement: boolean;
   erreur: boolean;
+  onReessayer: () => void;
 };
 
-export function CarteMeteo({ meteo, chargement, erreur }: Props) {
+export function CarteMeteo({ meteo, chargement, erreur, onReessayer }: Props) {
   const { couleurs, familles, sombreActif } = useTheme();
   const fond = sombreActif ? couleurs.surface : couleurs.texte;
   const texte = sombreActif ? couleurs.texte : couleurs.fond;
@@ -34,11 +37,11 @@ export function CarteMeteo({ meteo, chargement, erreur }: Props) {
           </Text>
         </View>
       ) : erreur ? (
-        <View style={styles.etatMeteo}>
-          <Text style={[styles.texteMeteo, { color: texte }]}>
-            Météo indisponible. Vérifiez la localisation dans votre profil.
-          </Text>
-        </View>
+        <MessageErreurCompacte
+          titre="Météo indisponible"
+          message="Vérifiez l’autorisation de localisation puis réessayez."
+          onReessayer={onReessayer}
+        />
       ) : meteo ? (
         <>
           <View style={styles.ligneMeteo}>

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { EcranErreur } from "@/components/feedback/EcranErreur";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/tenues.styles";
 
@@ -17,6 +18,17 @@ export function EtatTenues({
   onReessayer,
 }: Props) {
   const { couleurs, familles } = useTheme();
+
+  if (mode === "erreur") {
+    return (
+      <EcranErreur
+        titre="Tenues indisponibles"
+        description="Impossible de charger vos tenues. Vérifiez votre connexion puis réessayez."
+        actionPrincipale={{ libelle: "Réessayer", onPress: () => onReessayer?.() }}
+        actionSecondaire={{ libelle: "Accueil", onPress: () => router.replace("/") }}
+      />
+    );
+  }
 
   if (mode === "vide") {
     return (
@@ -44,24 +56,16 @@ export function EtatTenues({
             ? "Ajoutez une tenue à vos favoris depuis son détail."
             : "Générez un look et enregistrez-le pour le retrouver ici."}
         </Text>
-        {!favorisSeulement && (
+        {!favorisSeulement ? (
           <Pressable
             onPress={() => router.navigate("/")}
-            style={[
-              styles.bouton,
-              { backgroundColor: couleurs.texte },
-            ]}
+            style={[styles.bouton, { backgroundColor: couleurs.texte }]}
           >
-            <Text
-              style={{
-                color: couleurs.fond,
-                fontFamily: familles.corpsGras,
-              }}
-            >
+            <Text style={{ color: couleurs.fond, fontFamily: familles.corpsGras }}>
               Aller à l’accueil
             </Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
     );
   }
@@ -69,42 +73,12 @@ export function EtatTenues({
   return (
     <SafeAreaView
       style={[styles.centre, { backgroundColor: couleurs.fond }]}
+      edges={["top", "bottom"]}
     >
-      {mode === "chargement" ? (
-        <>
-          <ActivityIndicator color={couleurs.lien} />
-          <Text
-            style={{
-              color: couleurs.texteSecondaire,
-              fontFamily: familles.corps,
-            }}
-          >
-            Chargement des tenues…
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text
-            style={{
-              color: couleurs.texte,
-              fontFamily: familles.titre,
-              fontSize: 22,
-            }}
-          >
-            Tenues indisponibles
-          </Text>
-          <Pressable onPress={onReessayer}>
-            <Text
-              style={{
-                color: couleurs.lien,
-                fontFamily: familles.corpsGras,
-              }}
-            >
-              Réessayer
-            </Text>
-          </Pressable>
-        </>
-      )}
+      <ActivityIndicator color={couleurs.lien} />
+      <Text style={{ color: couleurs.texteSecondaire, fontFamily: familles.corps }}>
+        Chargement des tenues…
+      </Text>
     </SafeAreaView>
   );
 }

@@ -1,10 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategorieController;
 use App\Http\Controllers\Api\MeteoController;
+use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\TenueController;
 use App\Http\Controllers\Api\VetementController;
-use App\Http\Controllers\Api\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -21,6 +22,23 @@ Route::get('/ping', fn() => [
     'application' => 'DripStudio',
     'heure'       => now()->toIso8601String(),
 ]);
+
+// ══════════════════ Authentification ══════════════════
+
+/** *
+ * L inscription on la limite seulement pour empecher la creation massive de comptes
+ *
+ * La connexion : cinq essais par minute rendent impraticable l essai systematique de mots de passe
+ */
+Route::post('/inscription', [AuthController::class, 'inscrire'])->middleware('throttle:10,1');
+Route::post('/connexion', [AuthController::class, 'connecter'])->middleware('throttle:5,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/deconnexion', [AuthController::class, 'deconnecter']);
+    Route::get('/moi', [AuthController::class, 'moi']);
+});
+
+// ══════════════════ Donnees de l application ══════════════════
 
 Route::get('/categories', [CategorieController::class, 'index']);
 

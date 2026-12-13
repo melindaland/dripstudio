@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert } from "react-native";
 
 import { api } from "@/services/api";
@@ -22,6 +22,17 @@ const OPTIONS_PHOTO: ImagePicker.ImagePickerOptions = {
 
 type VetementEditable = Vetement & {
   categorie: { id: number; nom: string; emplacement: string } | null;
+};
+
+type BrouillonEdition = {
+  categorieId: number | null;
+  nom: string;
+  motif: string;
+  couleurHex: string | null;
+  tempMin: string;
+  tempMax: string;
+  impermeable: boolean;
+  coupeVent: boolean;
 };
 
 function messageErreur(erreur: unknown): string {
@@ -52,37 +63,44 @@ export function useModifierVetement(id: string) {
     queryFn: async () => (await api.get("/categories")).data.data as Categorie[],
   });
 
-  const [formulairePour, setFormulairePour] = useState<string | null>(null);
-  const [categorieId, setCategorieId] = useState<number | null>(null);
-  const [nom, setNom] = useState("");
-  const [motif, setMotif] = useState("");
-  const [couleurHex, setCouleurHex] = useState<string | null>(null);
-  const [tempMin, setTempMin] = useState("");
-  const [tempMax, setTempMax] = useState("");
-  const [impermeable, setImpermeable] = useState(false);
-  const [coupeVent, setCoupeVent] = useState(false);
+  const [brouillons, setBrouillons] = useState<
+    Record<string, Partial<BrouillonEdition>>
+  >({});
   const [photo, setPhoto] = useState<PhotoEdition | null>(null);
+  const brouillon = brouillons[id] ?? {};
+  const vetementInitial = vetementQuery.data;
 
-  useEffect(() => {
-    const vetement = vetementQuery.data;
-    if (!vetement || formulairePour === id) return;
+  const categorieId =
+    brouillon.categorieId !== undefined
+      ? brouillon.categorieId
+      : vetementInitial?.categorie?.id ?? null;
+  const nom = brouillon.nom ?? vetementInitial?.nom ?? "";
+  const motif = brouillon.motif ?? vetementInitial?.motif ?? "";
+  const couleurHex =
+    brouillon.couleurHex !== undefined
+      ? brouillon.couleurHex
+      : vetementInitial?.couleur_hex ?? null;
+  const tempMin =
+    brouillon.tempMin ?? String(vetementInitial?.temperatures.min ?? "");
+  const tempMax =
+    brouillon.tempMax ?? String(vetementInitial?.temperatures.max ?? "");
+  const impermeable =
+    brouillon.impermeable ?? vetementInitial?.impermeable ?? false;
+  const coupeVent = brouillon.coupeVent ?? vetementInitial?.coupe_vent ?? false;
 
-    setCategorieId(vetement.categorie?.id ?? null);
-    setNom(vetement.nom);
-    setMotif(vetement.motif ?? "");
-    setCouleurHex(vetement.couleur_hex);
-    setTempMin(String(vetement.temperatures.min));
-    setTempMax(String(vetement.temperatures.max));
-    setImpermeable(vetement.impermeable);
-    setCoupeVent(vetement.coupe_vent);
-    setPhoto(null);
-    setFormulairePour(id);
-  }, [vetementQuery.data, formulairePour, id]);
+  function modifierBrouillon(champs: Partial<BrouillonEdition>) {
+    setBrouillons((avant) => ({
+      ...avant,
+      [id]: { ...avant[id], ...champs },
+    }));
+  }
 
   function choisirCategorie(categorie: Categorie) {
-    setCategorieId(categorie.id);
-    setTempMin(String(categorie.temperatures_defaut.min));
-    setTempMax(String(categorie.temperatures_defaut.max));
+    modifierBrouillon({
+      categorieId: categorie.id,
+      tempMin: String(categorie.temperatures_defaut.min),
+      tempMax: String(categorie.temperatures_defaut.max),
+    });
   }
 
   async function choisirPhoto(source: "camera" | "galerie") {
@@ -168,11 +186,12 @@ export function useModifierVetement(id: string) {
     couleurHex,
     tempMin,
     tempMax,
-    setNom,
-    setMotif,
-    setCouleurHex,
-    setTempMin,
-    setTempMax,
+    setNom: (valeur: string) => modifierBrouillon({ nom: valeur }),
+    setMotif: (valeur: string) => modifierBrouillon({ motif: valeur }),
+    setCouleurHex: (valeur: string | null) =>
+      modifierBrouillon({ couleurHex: valeur }),
+    setTempMin: (valeur: string) => modifierBrouillon({ tempMin: valeur }),
+    setTempMax: (valeur: string) => modifierBrouillon({ tempMax: valeur }),
     choisirCategorie,
   };
 
@@ -181,12 +200,13 @@ export function useModifierVetement(id: string) {
     vetementQuery,
     categoriesQuery,
     formulaire,
-    formulairePret: formulairePour === id,
+    formulairePret: vetementQuery.data !== undefined,
     formulaireComplet,
     impermeable,
-    setImpermeable,
+    setImpermeable: (valeur: boolean) =>
+      modifierBrouillon({ impermeable: valeur }),
     coupeVent,
-    setCoupeVent,
+    setCoupeVent: (valeur: boolean) => modifierBrouillon({ coupeVent: valeur }),
     photo,
     photoAffichee: photo?.uri ?? vetementQuery.data?.photo_url ?? null,
     choisirPhoto,

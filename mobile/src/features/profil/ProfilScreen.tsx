@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useAuth } from "../auth/AuthProvider";
 import { EnteteProfil } from "@/features/profil/components/EnteteProfil";
 import { SectionInformations } from "@/features/profil/components/SectionInformations";
 import { SectionMensurations } from "@/features/profil/components/SectionMensurations";
@@ -18,13 +19,6 @@ type SaisieProfil = {
   pointure: string;
 };
 
-const SAISIE_VIDE: SaisieProfil = {
-  pseudo: "",
-  taille_haut: "",
-  taille_bas: "",
-  pointure: "",
-};
-
 function ouNull(valeur: string): string | null {
   const propre = valeur.trim();
   return propre.length > 0 ? propre : null;
@@ -34,24 +28,36 @@ export default function ProfilScreen() {
   const { couleurs, familles } = useTheme();
   const styles = useMemo(() => creerStylesProfil(couleurs, familles), [couleurs, familles]);
   const { profilQuery, enregistrement } = useProfil();
+  const { utilisateur, deconnecter } = useAuth();
   const statistiquesQuery = useStatistiquesProfil();
   const villeQuery = useVilleDetectee(
     profilQuery.data?.ville_defaut,
     profilQuery.data !== undefined,
   );
-  const [saisie, setSaisie] = useState<SaisieProfil>(SAISIE_VIDE);
+  const cleCompte = String(utilisateur?.id ?? "profil");
+  const [brouillons, setBrouillons] = useState<
+    Record<string, Partial<SaisieProfil>>
+  >({});
+  const brouillon = brouillons[cleCompte] ?? {};
+  const profilInitial = profilQuery.data;
+  const saisie: SaisieProfil = {
+    pseudo: brouillon.pseudo ?? profilInitial?.pseudo ?? "",
+    taille_haut: brouillon.taille_haut ?? profilInitial?.taille_haut ?? "",
+    taille_bas: brouillon.taille_bas ?? profilInitial?.taille_bas ?? "",
+    pointure:
+      brouillon.pointure ??
+      (profilInitial?.pointure != null ? String(profilInitial.pointure) : ""),
+  };
 
-  useEffect(() => {
-    const profil = profilQuery.data;
-    if (!profil) return;
-
-    setSaisie({
-      pseudo: profil.pseudo ?? "",
-      taille_haut: profil.taille_haut ?? "",
-      taille_bas: profil.taille_bas ?? "",
-      pointure: profil.pointure !== null ? String(profil.pointure) : "",
-    });
-  }, [profilQuery.data]);
+  function modifierSaisie<K extends keyof SaisieProfil>(
+    champ: K,
+    valeur: SaisieProfil[K],
+  ) {
+    setBrouillons((avant) => ({
+      ...avant,
+      [cleCompte]: { ...avant[cleCompte], [champ]: valeur },
+    }));
+  }
 
   function enregistrer() {
     const pointure = ouNull(saisie.pointure);
@@ -101,36 +107,75 @@ export default function ProfilScreen() {
           statistiques={statistiquesQuery.data}
           chargement={statistiquesQuery.isPending}
           erreur={statistiquesQuery.isError}
+          onReessayer={() => void statistiquesQuery.refetch()}
         />
 
         <SectionInformations
           pseudo={saisie.pseudo}
           ville={ville}
           villeDeSecours={villeQuery.data?.depuisSecours ?? false}
-          onChangePseudo={(pseudo) => setSaisie((avant) => ({ ...avant, pseudo }))}
+          onChangePseudo={(pseudo) => modifierSaisie("pseudo", pseudo)}
         />
 
         <SectionMensurations
           haut={saisie.taille_haut}
           bas={saisie.taille_bas}
           pointure={saisie.pointure}
-          onChangeHaut={(taille_haut) => setSaisie((avant) => ({ ...avant, taille_haut }))}
-          onChangeBas={(taille_bas) => setSaisie((avant) => ({ ...avant, taille_bas }))}
-          onChangePointure={(pointure) => setSaisie((avant) => ({ ...avant, pointure }))}
+          onChangeHaut={(taille_haut) => modifierSaisie("taille_haut", taille_haut)}
+          onChangeBas={(taille_bas) => modifierSaisie("taille_bas", taille_bas)}
+          onChangePointure={(pointure) => modifierSaisie("pointure", pointure)}
         />
 
+        {/* Les deux boutons sont freres, jamais imbriques */}
         <View style={styles.zoneEnregistrement}>
           <Pressable
             onPress={enregistrer}
             disabled={enregistrement.isPending}
             accessibilityRole="button"
-            style={[styles.boutonPrincipal, { backgroundColor: couleurs.boutonFond }, enregistrement.isPending && styles.boutonInactif]}
+            style={[
+              styles.boutonPrincipal,
+              { backgroundColor: couleurs.boutonFond },
+              enregistrement.isPending && styles.boutonInactif,
+            ]}
           >
             {enregistrement.isPending ? (
               <ActivityIndicator color={couleurs.boutonTexte} />
             ) : (
-              <Text style={[styles.texteBouton, { color: couleurs.boutonTexte, fontFamily: familles.corpsGras }]}>Enregistrer les modifications</Text>
+              <Text
+                style={[
+                  styles.texteBouton,
+                  { color: couleurs.boutonTexte, fontFamily: familles.corpsGras },
+                ]}
+              >
+                Enregistrer les modifications
+              </Text>
             )}
+          </Pressable>
+
+          {utilisateur !== null && (
+            <Text
+              style={[
+                styles.compteConnecte,
+                { color: couleurs.texteSecondaire, fontFamily: familles.corps },
+              ]}
+            >
+              Connectée avec {utilisateur.email}
+            </Text>
+          )}
+
+          <Pressable
+            onPress={() => void deconnecter()}
+            accessibilityRole="button"
+            style={[styles.boutonSecondaire, { borderColor: couleurs.bordure }]}
+          >
+            <Text
+              style={[
+                styles.texteBouton,
+                { color: couleurs.texteSecondaire, fontFamily: familles.corpsGras },
+              ]}
+            >
+              Se déconnecter
+            </Text>
           </Pressable>
         </View>
       </ScrollView>

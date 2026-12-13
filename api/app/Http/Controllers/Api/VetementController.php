@@ -287,11 +287,13 @@ class VetementController extends Controller
         $chemin = self::DOSSIER_TEMPORAIRE . "/{$jeton}.png";
 
         Storage::disk('public')->put($chemin, $png);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
+        $disque = Storage::disk('public');
 
         return [
             'reussi' => true,
-            'url'    => Storage::disk('public')->url($chemin),
-            'jeton'  => $jeton,
+            'url' => $disque->url($chemin),
+            'jeton' => $jeton,
         ];
     }
 

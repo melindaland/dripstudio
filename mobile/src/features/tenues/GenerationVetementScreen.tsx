@@ -3,6 +3,8 @@ import { ArrowLeft } from "iconoir-react-native";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
+
 import { PropositionGeneree } from "@/features/tenues/components/PropositionGeneree";
 import { useGenerationVetement } from "@/features/tenues/hooks/useGenerationVetement";
 import { useTheme } from "@/theme/useTheme";
@@ -57,20 +59,11 @@ export default function GenerationVetementScreen() {
         ) : null}
 
         {propositionQuery.isError ? (
-          <View style={styles.erreur}>
-            <Text style={{ color: couleurs.texte, fontFamily: familles.corps, textAlign: "center" }}>
-              {messageGeneration}
-            </Text>
-            <Pressable
-              onPress={() => void propositionQuery.refetch()}
-              accessibilityRole="button"
-              style={[styles.bouton, { backgroundColor: couleurs.boutonFond }]}
-            >
-              <Text style={{ color: couleurs.boutonTexte, fontFamily: familles.corpsGras }}>
-                Réessayer
-              </Text>
-            </Pressable>
-          </View>
+          <MessageErreurCompacte
+            titre="Génération impossible"
+            message={messageGeneration ?? "Réessayez dans un instant."}
+            onReessayer={() => void propositionQuery.refetch()}
+          />
         ) : null}
 
         {propositionQuery.data ? (

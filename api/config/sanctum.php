@@ -50,7 +50,12 @@ return [
     |
     */
 
-    'expiration' => null,
+    /**
+     * Durée de vie d'un jeton, en minutes
+     * null signifiait "jamais" : un jeton volé restait valable
+     * indéfiniment. Sept jours limite la fenêtre d'exploitation
+     */
+    'expiration' => 60 * 24 * 7,
 
     /*
     |--------------------------------------------------------------------------

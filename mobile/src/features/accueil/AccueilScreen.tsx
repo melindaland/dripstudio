@@ -37,6 +37,7 @@ export default function Accueil() {
           meteo={meteo}
           chargement={meteoQuery.isLoading}
           erreur={meteoQuery.isError}
+          onReessayer={() => void meteoQuery.refetch()}
         />
         <LookDuJour
           proposition={proposition}
@@ -55,6 +56,7 @@ export default function Accueil() {
           pieces={oublieesQuery.data ?? []}
           chargement={oublieesQuery.isLoading}
           erreur={oublieesQuery.isError}
+          onReessayer={() => void oublieesQuery.refetch()}
         />
         <LooksEnregistres />
       </ScrollView>

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import type { Vetement } from "@/types/accueil";
+import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/accueil.styles";
 
@@ -16,9 +17,10 @@ type Props = {
   pieces: Vetement[];
   chargement: boolean;
   erreur: boolean;
+  onReessayer: () => void;
 };
 
-export function PiecesOubliees({ pieces, chargement, erreur }: Props) {
+export function PiecesOubliees({ pieces, chargement, erreur, onReessayer }: Props) {
   const { couleurs, familles } = useTheme();
 
   return (
@@ -47,14 +49,11 @@ export function PiecesOubliees({ pieces, chargement, erreur }: Props) {
       {chargement ? (
         <ActivityIndicator color={couleurs.lien} />
       ) : erreur ? (
-        <Text
-          style={[
-            styles.texteSecondaire,
-            { color: couleurs.texteSecondaire },
-          ]}
-        >
-          Impossible de charger les pièces oubliées.
-        </Text>
+        <MessageErreurCompacte
+          titre="Pièces indisponibles"
+          message="Impossible de charger vos pièces oubliées."
+          onReessayer={onReessayer}
+        />
       ) : pieces.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.listeOubliees}>

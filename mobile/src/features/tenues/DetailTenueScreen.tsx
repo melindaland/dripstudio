@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,7 +19,21 @@ export default function DetailTenueScreen() {
     return <EtatDetailTenue mode="chargement" />;
   }
 
-  if (tenueQuery.isError || !tenueQuery.data) {
+  if (tenueQuery.isError) {
+    const statut = isAxiosError(tenueQuery.error)
+      ? tenueQuery.error.response?.status
+      : undefined;
+    return statut === 404 ? (
+      <EtatDetailTenue mode="introuvable" />
+    ) : (
+      <EtatDetailTenue
+        mode="erreur"
+        onReessayer={() => void tenueQuery.refetch()}
+      />
+    );
+  }
+
+  if (!tenueQuery.data) {
     return <EtatDetailTenue mode="introuvable" />;
   }
 
