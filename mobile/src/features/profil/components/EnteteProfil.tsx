@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
+import { BasculeTheme } from "@/components/ui/BasculeTheme";
 
 import type { StatistiquesProfil } from "@/features/profil/hooks/useStatistiquesProfil";
 import { useTheme } from "@/theme/useTheme";
@@ -33,11 +34,14 @@ export function EnteteProfil({ pseudo, statistiques, chargement, erreur, onReess
 
   return (
     <View style={styles.enteteProfil}>
-      <View>
-        <Text style={styles.surTitreProfil}>COMPTE</Text>
-        <Text numberOfLines={1} style={[styles.nomProfil, { fontFamily: familles.titre }]}>
-          {pseudo || "Mon profil"}
-        </Text>
+      <View style={styles.ligneEnteteProfil}>
+        <View>
+          <Text style={styles.surTitreProfil}>COMPTE</Text>
+          <Text numberOfLines={1} style={[styles.nomProfil, { fontFamily: familles.titre }]}>
+            {pseudo || "Mon profil"}
+          </Text>
+        </View>
+        <BasculeTheme surFondSombre />
       </View>
 
       <View style={styles.grilleStatistiques}>

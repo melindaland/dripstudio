@@ -8,6 +8,7 @@ export type Palette = {
   surface2: string;
   sauge: string;
   lime: string;
+  surLime: string;
 
   texte: string;
   texteSecondaire: string;
@@ -28,6 +29,7 @@ export const clair: Palette = {
   surface2: "#EFF1E9",
   sauge: "#DCE5CE",
   lime: "#C9EA6B",
+  surLime: "#141613",
 
   texte: "#141613",
   texteSecondaire: "#4C5049",
@@ -48,6 +50,7 @@ export const sombre: Palette = {
   surface2: "#262A23",
   sauge: "#343D2B",
   lime: "#C9EA6B",
+  surLime: "#141613",
 
   texte: "#F2F4EC",
   texteSecondaire: "#A8AEA0",

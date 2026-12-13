@@ -4,6 +4,7 @@ export const styles = StyleSheet.create({
   ecran: { flex: 1 },
   contenu: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 20 },
   entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  actionsEntete: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   enteteTexte: { flex: 1, gap: 4 },
   date: { fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bonjour: { fontSize: 28, letterSpacing: -0.5 },

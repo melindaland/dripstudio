@@ -16,10 +16,14 @@ import {
   useSegments,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, type ReactNode } from "react";
 
 import { EcranDemarrage } from "@/components/EcranDemarrage";
+import {
+  PreferenceThemeProvider,
+  usePreferenceTheme,
+} from "@/theme/PreferenceTheme";
 import { AuthProvider, useAuth } from "../features/auth/AuthProvider";
 
 SplashScreen.preventAutoHideAsync();
@@ -43,6 +47,20 @@ const queryClient = new QueryClient({
 const ECRANS_PUBLICS = ["connexion", "inscription"];
 
 /**
+ * Habille la navigation et la barre d'etat selon la preference choisie
+ */
+function CoucheApparence({ children }: { children: ReactNode }) {
+  const { sombreActif } = usePreferenceTheme();
+
+  return (
+    <ThemeProvider value={sombreActif ? DarkTheme : DefaultTheme}>
+      <StatusBar style={sombreActif ? "light" : "dark"} />
+      {children}
+    </ThemeProvider>
+  );
+}
+
+/**
  * Garde d'accès : redirige vers la connexion si la personne nest pas connecte
  */
 function NavigationProtegee() {
@@ -51,7 +69,6 @@ function NavigationProtegee() {
   const router = useRouter();
 
   useEffect(() => {
-    // Tant qu'on relit le jeton rangé, rediriger serait prématuré
     if (verificationEnCours) return;
 
     const surUnEcranPublic = ECRANS_PUBLICS.includes(segments[0] ?? "");
@@ -81,8 +98,6 @@ function NavigationProtegee() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   /**
    * Les clés deviennent les noms utilisables dans fontFamily
    */
@@ -104,14 +119,14 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-        >
-          <EcranDemarrage />
-          <NavigationProtegee />
-        </ThemeProvider>
-      </AuthProvider>
+      <PreferenceThemeProvider>
+        <AuthProvider>
+          <CoucheApparence>
+            <EcranDemarrage />
+            <NavigationProtegee />
+          </CoucheApparence>
+        </AuthProvider>
+      </PreferenceThemeProvider>
     </QueryClientProvider>
   );
 }

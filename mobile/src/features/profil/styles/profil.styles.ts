@@ -22,6 +22,12 @@ export function creerStylesProfil(couleurs: Palette, familles: Familles) {
       borderBottomLeftRadius: 24,
       borderBottomRightRadius: 24,
     },
+    ligneEnteteProfil: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
     surTitreProfil: {
       color: "#A8AEA0",
       fontFamily: familles.corpsGras,
