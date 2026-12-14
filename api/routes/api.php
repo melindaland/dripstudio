@@ -27,16 +27,13 @@ Route::get('/ping', fn() => [
 ]);
 
 /**
- * Deux limites differentes, pour deux risques differents
- *
  * L inscription n est pas une cible d attaque par force brute : on la
  * limite seulement pour empecher la creation massive de comptes
  *
- * La connexion, elle, est LA cible : cinq essais par minute rendent
+ * La connexion : cinq essais par minute rendent
  * impraticable l essai systematique de mots de passe
  *
- * Le compteur est range dans le cache. En developpement,
- * php artisan cache:clear le remet a zero
+ * Le compteur est range dans le cache.
  */
 Route::post('/inscription', [AuthController::class, 'inscrire'])->middleware('throttle:10,1');
 Route::post('/connexion', [AuthController::class, 'connecter'])->middleware('throttle:5,1');
@@ -45,11 +42,6 @@ Route::post('/connexion', [AuthController::class, 'connecter'])->middleware('thr
 
 /**
  * Tout le reste exige un jeton Sanctum valide
- *
- * Le groupe est volontairement large : une route ajoutee plus tard
- * au mauvais endroit serait publique sans que personne ne le voie.
- * Ici, il faut sortir explicitement du groupe pour rendre une route
- * accessible sans compte
  */
 Route::middleware('auth:sanctum')->group(function () {
 

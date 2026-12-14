@@ -133,7 +133,6 @@ export default function LookDuJourScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.contenuEcranLook, { paddingBottom: margeBas }]}>
-          {/* Meme carte que la fiche d une tenue : meteo et collage ensemble */}
           <View style={[styles.carteEcranLook, { backgroundColor: couleurs.sauge }]}>
             <View style={styles.pastillesLook}>
             <Pastille

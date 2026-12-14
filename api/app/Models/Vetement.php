@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\AppartientAUtilisateur;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,8 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Vetement extends Model
 {
-    use AppartientAUtilisateur, HasFactory;
-    use SoftDeletes;
+    use AppartientAUtilisateur, SoftDeletes;
 
     protected $table = 'vetements';
 

@@ -11,9 +11,6 @@ import type { Profil } from "@/types/profil";
 
 /**
  * Le look du jour est garde sur le telephone, une fois par jour
- *
- * Seulement les identifiants : SecureStore n'aime pas les longues
- * valeurs, et les photos se relisent depuis l'API
  */
 type LookMemorise = {
   date: string;
