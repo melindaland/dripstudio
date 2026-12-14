@@ -26,12 +26,20 @@ export function definirJeton(jeton: string | null): void {
 
 /**
  * Lecture du jeton pour les requetes qui ne passent pas par axios
- *
- * Un composant Image telecharge son URL lui meme, sans intercepteur :
- * il doit donc pouvoir joindre le jeton par ses propres moyens
  */
 export function jetonActuel(): string | null {
   return jetonCourant;
+}
+
+/**
+ * Action a lancer quand l'API refuse le jeton
+ * Ce fichier ne peut pas importer AuthProvider, qui l'importe deja :
+ * AuthProvider vient donc s'inscrire ici au demarrage
+ */
+let surSessionExpiree: (() => void) | null = null;
+
+export function quandSessionExpire(action: (() => void) | null): void {
+  surSessionExpiree = action;
 }
 
 export const api = create({
@@ -40,7 +48,6 @@ export const api = create({
   timeout: 10000,
 
   headers: {
-    // Laravel répond en JSON quand on le lui demande explicitement
     Accept: "application/json",
   },
 });
@@ -56,21 +63,31 @@ api.interceptors.request.use((config) => {
 });
 
 /**
- * Journalisation des erreurs de l'API
+ * Session expiree et journalisation des erreurs
  */
 api.interceptors.response.use(
   (reponse) => reponse,
   (erreur) => {
-    if (erreur.response) {
-      // Le serveur a répondu, mais avec une erreur (422, 500...)
-      console.log(
-        `[API] ${erreur.response.status} sur ${erreur.config?.url}`,
-        erreur.response.data,
-      );
-    } else {
-      // Aucune réponse du au serveur éteint, mauvaise adresse, réseau coupé
-      console.log(`[API] Serveur injoignable sur ${baseURL}`, erreur.message);
+    const jetonEnvoye = Boolean(erreur.config?.headers?.Authorization);
+
+    if (erreur.response?.status === 401 && jetonEnvoye) {
+      surSessionExpiree?.();
     }
+
+    // Rien dans la console de l'application publiee
+    if (__DEV__) {
+      if (erreur.response) {
+        // Le serveur a répondu, mais avec une erreur (422, 500...)
+        console.log(
+          `[API] ${erreur.response.status} sur ${erreur.config?.url}`,
+          erreur.response.data,
+        );
+      } else {
+        // Aucune réponse : serveur éteint, mauvaise adresse, réseau coupé
+        console.log(`[API] Serveur injoignable sur ${baseURL}`, erreur.message);
+      }
+    }
+
     return Promise.reject(erreur);
   },
 );

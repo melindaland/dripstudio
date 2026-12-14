@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useContext,
@@ -18,7 +19,7 @@ import type {
   IdentifiantsInscription,
   Utilisateur,
 } from "./types";
-import { definirJeton } from "@/services/api";
+import { definirJeton, quandSessionExpire } from "@/services/api";
 
 type Contexte = {
   utilisateur: Utilisateur | null;
@@ -34,6 +35,28 @@ const AuthContext = createContext<Contexte | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
   const [verificationEnCours, setVerificationEnCours] = useState(true);
+
+  /**
+   * Cache des requetes de l'application
+   *
+   * Il contient le dressing, les tenues et le profil de la personne
+   * connectee : il doit etre vide a chaque changement de session
+   */
+  const queryClient = useQueryClient();
+
+  /**
+   * Ferme la session sur l'appareil, sans appeler l'API
+   *
+   * La garde de navigation voit utilisateur a null et renvoie
+   * vers la connexion
+   */
+  async function fermerSessionLocale() {
+    definirJeton(null);
+    await effacerJeton();
+    // Sans cela, le compte suivant verrait les donnees de celui ci
+    queryClient.clear();
+    setUtilisateur(null);
+  }
 
   /**
    * Au démarrage, on relit le jeton et on vérifie qu'il vaut encore
@@ -60,7 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
+  /**
+   * Jeton expire en cours d'utilisation : l'API repond 401
+   */
+  useEffect(() => {
+    quandSessionExpire(() => void fermerSessionLocale());
+    return () => quandSessionExpire(null);
+  });
+
   async function ouvrirSession(jeton: string, nouvel: Utilisateur) {
+    queryClient.clear();
     definirJeton(jeton);
     await ecrireJeton(jeton);
     setUtilisateur(nouvel);
@@ -89,11 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           try {
             await deconnecterApi();
           } catch {
-            // L'important est de ne plus l'avoir sur l'appareil
           }
-          definirJeton(null);
-          await effacerJeton();
-          setUtilisateur(null);
+          await fermerSessionLocale();
         },
       }}
     >
