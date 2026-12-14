@@ -6,8 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use App\Support\ReglesPhoto;
 
 /**
- * Contrôle les données envoyées à l'ajout d'un vêtement. Une règle non
- * respectée renvoie une réponse 422 avec la liste des erreurs
+ * Contrôle les données envoyées à l'ajout d'un vêtement.
  */
 class StoreVetementRequest extends FormRequest
 {

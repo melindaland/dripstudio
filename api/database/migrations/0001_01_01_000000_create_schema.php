@@ -9,7 +9,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Une seule migration pour toute la base
  *
- * à noter, les tables livrees par Laravel dont le projet ne se sert pas ne sont
+ * Les tables sont creees dans l ordre de leurs cles etrangeres : les
+ * comptes et le referentiel des categories d abord, puis les vetements,
+ * puis les tenues qui les assemblent
+ *
+ * Les tables livrees par Laravel dont le projet ne se sert pas ne sont
  * pas creees : ni files d attente, ni sessions, ni reinitialisation de
  * mot de passe. L API travaille par jetons et n a aucun traitement
  * asynchrone
@@ -90,6 +94,7 @@ return new class extends Migration
             $table->string('nom', 50)->unique();
 
             // Envoyee au modele de reconnaissance en meme temps que le nom :
+            // sans elle, le modele doit deviner ce que « Gilet » veut dire
             $table->string('description', 200)->nullable();
 
             // Emplacement sur le corps. Determine les cases a remplir
@@ -160,7 +165,7 @@ return new class extends Migration
          * Photos d un vetement, dans leurs differentes versions
          *
          * La photo brute prise au telephone, sa version detouree, et une
-         * vignette
+         * vignette : d ou la colonne type
          */
         Schema::create('images_vetements', function (Blueprint $table) {
             $table->id();
@@ -183,7 +188,8 @@ return new class extends Migration
 
             $table->string('nom', 100)->nullable();
 
-            // Contexte meteo au moment de la generation
+            // Contexte meteo au moment de la generation, pour se souvenir
+            // de la raison pour laquelle cette tenue a ete choisie
             $table->decimal('temperature_generation', 4, 1)->nullable();
             $table->string('description_meteo', 100)->nullable();
 
@@ -199,6 +205,8 @@ return new class extends Migration
          * Liaison N-N entre tenues et vetements
          *
          * Elle porte ordre_affichage, qui determine l empilement visuel.
+         * La cle primaire composite empeche une piece de figurer deux fois
+         * dans la meme tenue
          */
         Schema::create('vetements_tenues', function (Blueprint $table) {
             $table->foreignId('tenue_id')->constrained('tenues')->cascadeOnDelete();
@@ -211,6 +219,9 @@ return new class extends Migration
 
         /**
          * Historique reel des tenues portees
+         *
+         * Alimente nb_ports et derniere_fois_porte sur vetements, et permet
+         * de savoir qu une tenue calibree pour 15 degres a ete portee par 5
          */
         Schema::create('ports', function (Blueprint $table) {
             $table->id();

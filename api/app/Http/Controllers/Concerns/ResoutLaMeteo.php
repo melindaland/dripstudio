@@ -15,12 +15,7 @@ trait ResoutLaMeteo
      * Renvoie le releve meteo, ou la reponse d erreur a retourner telle quelle
      *
      * Deux routes ont besoin de la meteo : l ecran d accueil et la
-     * generation d une tenue. Les deux doivent retrouver la position de
-     * la meme facon, et echouer de la meme facon, sinon l application
-     * recoit deux messages differents pour un meme probleme
-     *
-     * L appelante teste le type du retour :
-     *   if ($releve instanceof JsonResponse) { return $releve; }
+     * generation d une tenue
      *
      * @param array<string, mixed> $donnees Les champs latitude et longitude deja valides
      * @return array<string, mixed>|JsonResponse

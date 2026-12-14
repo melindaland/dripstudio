@@ -31,10 +31,7 @@ class VetementController extends Controller
     private const DOSSIER_DEFINITIF = 'detourees';
 
     /**
-     * Nom de fichier lisible, du type jean-droit-8f3k2a.jpg
-     *
-     * Les six caracteres aleatoires evitent que deux pieces du meme nom
-     * s ecrasent, et gardent un nom impossible a deviner
+     * Nom de fichier pour photo dun vetement
      */
     private function nomFichier(string $nom, string $extension): string
     {
@@ -237,7 +234,6 @@ class VetementController extends Controller
             throw $e;
         }
 
-        // 201 = "Created", le code correct après une création réussie
         return (new VetementResource($vetement->load(['categorie', 'images'])))
             ->response()
             ->setStatusCode(201);
@@ -245,10 +241,6 @@ class VetementController extends Controller
 
     /**
      * POST /api/vetements/analyser
-     *
-     * Reçoit une photo, renvoie des valeurs préremplies pour le
-     * formulaire et une version détourée. Aucun vêtement n'est créé,
-     * le détourage attend dans un dossier temporaire
      */
     public function analyser(
         Request $request,
@@ -267,8 +259,7 @@ class VetementController extends Controller
 
         $analyse = $scan->analyser($photo);
 
-        // getRealPath donne le fichier temporaire de l'envoi : à ce
-        // stade la photo n'est pas encore rangée dans le dressing
+        // getRealPath donne le fichier temporaire de l'envoi 
         $png = $detourage->pour($photo->getRealPath());
 
         return response()->json(
@@ -277,8 +268,6 @@ class VetementController extends Controller
             ])],
             200,
             [],
-            // Laisse les accents tels quels au lieu de les écrire \u00e9,
-            // et n'échappe pas les barres obliques des URL
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Vetement;
+use Illuminate\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Support\ReglesPhoto;
 
@@ -29,9 +30,9 @@ class UpdateVetementRequest extends FormRequest
         ];
     }
 
-    protected function withValidator($validator): void
+    protected function withValidator(Validator $validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function (Validator $validator) {
             $id = $this->route('vetement');
 
             $vetement = Vetement::query()

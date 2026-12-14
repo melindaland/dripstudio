@@ -13,7 +13,7 @@ erDiagram
     TENUES ||--o{ PORTS : "porté le"
 ```
 
-Les cardinalités, en toutes lettres :
+Les cardinalités :
 
 | Association | Lecture |
 | --- | --- |

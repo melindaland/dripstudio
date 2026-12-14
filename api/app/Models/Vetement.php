@@ -114,9 +114,6 @@ class Vetement extends Model
     /**
      * Pieces oubliees : jamais portees, ou plus portees depuis des mois
      *
-     * A ne pas confondre avec oubliesDabord, qui ne fait que trier.
-     * Celui-ci ecarte vraiment les pieces portees recemment
-     *
      * Les conditions sont groupees dans une fermeture : sans cela, le
      * orWhere annulerait un filtre d emplacement pose avant lui
      */

@@ -22,19 +22,12 @@ class ImageVetementController extends Controller
     {
         /**
          * whereHas porte toute la verification d appartenance
-         *
-         * La portee globale du modele Vetement filtre deja sur
-         * l utilisatrice connectee : une image rattachee au vetement
-         * de quelqu un d autre ne satisfait pas la condition et
-         * findOrFail renvoie 404
-         *
-         * 404 plutot que 403 est volontaire : un 403 confirmerait
-         * que cette image existe
          */
         $photo = ImageVetement::query()
             ->whereHas('vetement')
             ->findOrFail($image);
 
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
         $disque = Storage::disk('local');
 
         abort_unless($disque->exists($photo->chemin_fichier), 404);
@@ -48,9 +41,6 @@ class ImageVetementController extends Controller
 
     /**
      * GET /api/detourages/{jeton}
-     *
-     * Apercu d un detourage pas encore valide : aucun vetement ne
-     * lui correspond encore, seul le jeton le designe
      */
     public function detourageTemporaire(string $jeton): StreamedResponse
     {
@@ -62,6 +52,7 @@ class ImageVetementController extends Controller
          */
         abort_unless(preg_match('/^[A-Za-z0-9]{40}$/', $jeton) === 1, 404);
 
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
         $disque = Storage::disk('local');
         $chemin = "detourages-temp/{$jeton}.png";
 

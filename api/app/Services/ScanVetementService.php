@@ -59,7 +59,9 @@ class ScanVetementService
             'source'       => 'couleur',
         ];
 
-        $image = @imagecreatefromstring(file_get_contents($photo->getRealPath()));
+        $image = @imagecreatefromstring(
+            (string) file_get_contents((string) $photo->getRealPath()),
+        );
 
         // Photo illisible ou format inconnu, on renvoie des champs vides
         // plutôt que de planter

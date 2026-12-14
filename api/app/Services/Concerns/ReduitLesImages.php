@@ -9,11 +9,9 @@ use GdImage;
 trait ReduitLesImages
 {
     /**
-     * Encode l image en JPEG, en la reduisant si son plus grand cote
-     * depasse le maximum
+     * Encode l image en JPEG, en la reduisant
      *
-     * L image d origine n est jamais detruite : seule la copie reduite,
-     * creee ici, est liberee. A l appelant de disposer de la sienne
+     * L image d origine n est jamais detruite
      */
     private function jpegReduit(GdImage $image, int $maximum, int $qualite): string
     {
