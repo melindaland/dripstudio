@@ -40,21 +40,7 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   titre: { flex: 1, fontSize: 23, letterSpacing: -0.4 },
-  badge: {
-    overflow: "hidden",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    fontSize: 11,
-  },
   pastilles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pastille: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 12,
-  },
   stats: { flexDirection: "row", gap: 10 },
   stat: {
     flex: 1,
@@ -67,15 +53,6 @@ export const styles = StyleSheet.create({
   },
   valeurStat: { fontSize: 21 },
   libelleStat: { fontSize: 12 },
-  note: { borderRadius: 16, padding: 14, fontSize: 13, lineHeight: 19 },
-  boutonPrincipal: {
-    minHeight: 54,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
-  },
-  texteBouton: { fontSize: 15 },
   centre: {
     flex: 1,
     alignItems: "center",
