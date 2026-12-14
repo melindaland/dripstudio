@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { View, type DimensionValue } from "react-native";
 
 import { sourcePhoto } from "@/services/photo";
+import { useTheme } from "@/theme/useTheme";
 
 type Piece = {
   id: number;
@@ -59,6 +60,7 @@ type Props = {
 };
 
 export function MiseAPlatTenue({ pieces, hauteur = 280 }: Props) {
+  const { couleurs } = useTheme();
   const avecPhoto = pieces.filter((piece) => piece.photo_url !== null);
 
   // Au dela de quatre pieces on garde le gabarit le plus riche
@@ -104,7 +106,7 @@ export function MiseAPlatTenue({ pieces, hauteur = 280 }: Props) {
             <Image
               source={sourcePhoto(piece.photo_url)}
               contentFit="contain"
-              tintColor="#2A2E22"
+              tintColor={couleurs.encre}
               style={{
                 position: "absolute",
                 left: 3,

@@ -90,7 +90,7 @@ function CarteStatistique({ valeur, libelle, accent = false }: CarteStatistiqueP
       <Text
         style={[
           styles.valeurStatistique,
-          { color: accent ? couleurs.fond : "#F2F4EC", fontFamily: familles.corpsGras },
+          { color: accent ? couleurs.fond : couleurs.surEncre, fontFamily: familles.corpsGras },
         ]}
       >
         {valeur}
