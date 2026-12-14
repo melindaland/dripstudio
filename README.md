@@ -232,8 +232,9 @@ choisir à la main.
   HTTPS.
 - `APP_DEBUG=true` : les erreurs sont détaillées, ce qui est voulu en
   développement. À passer à `false` pour une mise en ligne.
-- La table `jobs` existe, livrée par Laravel, mais le projet n'a aucun traitement
-  asynchrone. Elle reste vide.
+- Le projet n'a aucun traitement asynchrone : les tables de file d'attente ne
+  sont pas créées, et `QUEUE_CONNECTION` vaut `sync`. Un détourage lourd se fait
+  donc pendant la requête.
 
 ## Problèmes fréquents
 

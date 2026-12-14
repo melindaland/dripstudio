@@ -170,10 +170,16 @@ Index sur `date_portee`.
 | --- | --- |
 | `personal_access_tokens` | Jetons Sanctum, un par connexion, valables 7 jours |
 | `cache`, `cache_locks` | Cache applicatif et compteurs du limiteur de débit |
-| `sessions` | Sessions web. L'API travaillant par jetons, la table reste quasi vide |
-| `password_reset_tokens` | Réinitialisation de mot de passe, non implémentée |
-| `jobs`, `job_batches`, `failed_jobs` | Files d'attente livrées par Laravel. Le projet n'a aucun traitement asynchrone, ces tables restent vides |
 | `migrations` | Suivi des migrations déjà jouées |
+
+Les tables que Laravel livre d'ordinaire et que le projet ne crée pas :
+`sessions` et `password_reset_tokens`, puisque l'API travaille par jetons, et
+`jobs`, `job_batches`, `failed_jobs`, puisqu'il n'y a aucun traitement
+asynchrone. `SESSION_DRIVER` vaut donc `file` et `QUEUE_CONNECTION` vaut `sync`.
+
+Tout le schéma tient dans **une seule migration**,
+`database/migrations/0001_01_01_000000_create_schema.php`, qui crée les tables
+dans l'ordre de leurs clés étrangères.
 
 ## Comptes MySQL
 
