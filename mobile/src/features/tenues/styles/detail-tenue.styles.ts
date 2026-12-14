@@ -13,7 +13,8 @@ export const styles = StyleSheet.create({
   },
   titre: { flex: 1, textAlign: "center", fontSize: 20 },
   contenu: { padding: 20, paddingBottom: 28, gap: 18 },
-  apercu: { minHeight: 400, borderRadius: 24, padding: 16, gap: 12 },
+  apercu: { borderRadius: 24, padding: 16, gap: 12 },
   pastilles: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  collage: { height: 300 },
+  // Carre, comme le gabarit du collage : pas de vide sur les cotes
+  collage: { width: "100%", maxWidth: 320, aspectRatio: 1, alignSelf: "center" },
 });
