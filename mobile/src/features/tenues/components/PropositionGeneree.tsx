@@ -3,14 +3,12 @@
 import { Pressable, Text, View } from "react-native";
 
 import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";
-import { Pastille } from "@/components/ui/Pastille";
 import type { PropositionTenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/generation-vetement.styles";
 
 type Props = {
   proposition: PropositionTenue;
-  vetementForceId: number;
   enregistrementEnCours: boolean;
   tenueEnregistree: boolean;
   portEnCours: boolean;
@@ -22,7 +20,6 @@ type Props = {
 
 export function PropositionGeneree({
   proposition,
-  vetementForceId,
   enregistrementEnCours,
   tenueEnregistree,
   portEnCours,
@@ -54,18 +51,6 @@ export function PropositionGeneree({
         {/* Les pieces superposees, comme sur l accueil */}
         <View style={styles.collage}>
           <MiseAPlatTenue pieces={proposition.pieces} hauteur="100%" />
-        </View>
-
-        {/* Les noms, la piece choisie en lime */}
-        <View style={styles.pastilles}>
-          {proposition.pieces.map((piece) => (
-            <Pastille
-              key={piece.id}
-              petite
-              libelle={piece.nom}
-              accent={piece.id === vetementForceId}
-            />
-          ))}
         </View>
       </View>
 

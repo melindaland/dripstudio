@@ -248,6 +248,3 @@ choisir à la main.
 | Un changement de `.env` reste sans effet | `php artisan config:clear` |
 | Le scan ne préremplit que la couleur | `GEMINI_API_KEY` est absente. C'est le comportement prévu |
 
-## Références
-
-[Maquettes Figma](https://www.figma.com/design/ZCg0Rlz4MO3vRYjglN3TaV/DripStudio)

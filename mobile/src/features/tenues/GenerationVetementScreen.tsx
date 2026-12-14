@@ -73,7 +73,6 @@ export default function GenerationVetementScreen() {
         {propositionQuery.data ? (
           <PropositionGeneree
             proposition={propositionQuery.data}
-            vetementForceId={Number(vetementId)}
             enregistrementEnCours={enregistrerMutation.isPending}
             tenueEnregistree={tenueEnregistree}
             portEnCours={porterMutation.isPending}
