@@ -1,3 +1,5 @@
+/** Collage des pieces d'une tenue, selon un gabarit fixe par emplacement */
+
 import { Image } from "expo-image";
 import { View, type DimensionValue } from "react-native";
 

@@ -1,3 +1,5 @@
+/** Racine de l'application : polices, theme, cache reseau et authentification */
+
 import {
   Inter_400Regular,
   Inter_500Medium,

@@ -1,3 +1,5 @@
+/** Carte d'une tenue enregistree, en grille ou en vignette */
+
 import { router } from "expo-router";
 import { HeartSolid } from "iconoir-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";

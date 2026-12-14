@@ -1,3 +1,5 @@
+/** Charge les tenues enregistrees affichees sur l'accueil */
+
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/services/api";

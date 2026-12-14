@@ -1,3 +1,5 @@
+/** Styles du carrousel des looks enregistres */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

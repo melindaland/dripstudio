@@ -1,3 +1,5 @@
+/** Carte d'un vetement dans la grille du dressing */
+
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";

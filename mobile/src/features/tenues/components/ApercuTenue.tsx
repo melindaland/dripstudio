@@ -1,3 +1,5 @@
+/** Collage d'une tenue et liste de ses pieces */
+
 import { View } from "react-native";
 
 import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";

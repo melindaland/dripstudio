@@ -1,3 +1,5 @@
+/** Lecture, favori, port et suppression d'une tenue */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Alert } from "react-native";

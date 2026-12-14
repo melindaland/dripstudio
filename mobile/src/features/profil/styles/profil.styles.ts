@@ -1,3 +1,5 @@
+/** Styles de l'ecran de profil */
+
 import { StyleSheet } from "react-native";
 
 import type { Palette } from "@/theme/couleurs";

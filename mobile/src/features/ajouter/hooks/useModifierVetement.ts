@@ -1,3 +1,5 @@
+/** Etat du formulaire de modification, avec brouillon par vetement */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";

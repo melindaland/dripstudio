@@ -1,5 +1,7 @@
 <?php
 
+/** Envoi d e-mails. Non utilise par DripStudio, MAIL_MAILER reste sur log */
+
 return [
 
     /*

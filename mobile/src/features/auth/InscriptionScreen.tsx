@@ -1,3 +1,5 @@
+/** Ecran d'inscription, avec confirmation du mot de passe */
+
 import { Link } from "expo-router";
 import { useMemo, useState } from "react";
 import {

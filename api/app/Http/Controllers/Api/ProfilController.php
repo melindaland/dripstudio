@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
+/** Profil de l utilisatrice : mensurations, ville et derniere position connue */
 class ProfilController extends Controller
 {
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
+/** Valide les informations envoyees a l inscription, mot de passe compris */
 class RegisterRequest extends FormRequest
 {
     public function authorize(): bool

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * prise au téléphone, sa version détourée, et une vignette pour la grille
  * du dressing. D'où la colonne `type`.
  */
+
 return new class extends Migration
 {
     public function up(): void

@@ -1,3 +1,5 @@
+/** Appels d'API pour modifier un vetement */
+
 import { api } from "@/services/api";
 import type { Vetement } from "@/types/dressing";
 

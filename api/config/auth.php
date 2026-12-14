@@ -1,5 +1,7 @@
 <?php
 
+/** Gardiens d authentification et fournisseur d utilisateurs */
+
 use App\Models\User;
 
 return [

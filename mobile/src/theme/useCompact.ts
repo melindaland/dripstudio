@@ -1,3 +1,5 @@
+/** Detecte les petits ecrans, pour reduire les marges */
+
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 

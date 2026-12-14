@@ -14,6 +14,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
+/** Compte utilisateur, porteur des jetons Sanctum et d un profil */
 class User extends Authenticatable
 {
     /**

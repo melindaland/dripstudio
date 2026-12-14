@@ -1,3 +1,5 @@
+/** Calcule le texte du badge d'usage d'une piece */
+
 import type { Vetement } from "@/types/dressing";
 
 export type InfoBadgeUsage = {

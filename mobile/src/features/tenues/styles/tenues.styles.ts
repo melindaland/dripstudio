@@ -1,3 +1,5 @@
+/** Styles de la grille des tenues */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

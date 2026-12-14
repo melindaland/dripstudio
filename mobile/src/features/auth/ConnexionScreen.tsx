@@ -1,3 +1,5 @@
+/** Ecran de connexion */
+
 import { Link } from "expo-router";
 import { useMemo, useState } from "react";
 import {

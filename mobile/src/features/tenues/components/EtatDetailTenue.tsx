@@ -1,3 +1,5 @@
+/** Ce que la fiche d'une tenue affiche en chargement, en erreur ou introuvable */
+
 import { router } from "expo-router";
 import { ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

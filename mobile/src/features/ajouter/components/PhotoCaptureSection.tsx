@@ -1,3 +1,5 @@
+/** Prise de photo et apercu du detourage, a l'ajout */
+
 import { router } from "expo-router";
 import { ArrowLeft, Camera, Check, MediaImage } from "iconoir-react-native";
 import { Image } from "expo-image";

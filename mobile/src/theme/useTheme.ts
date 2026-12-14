@@ -1,3 +1,5 @@
+/** Donne la palette et les polices du theme actif */
+
 import { useContext } from "react";
 import { useColorScheme } from "react-native";
 

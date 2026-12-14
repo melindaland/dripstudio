@@ -1,3 +1,5 @@
+/** En-tete de l'accueil : salutation et date */
+
 import { router } from "expo-router";
 import { User } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";

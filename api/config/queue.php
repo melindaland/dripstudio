@@ -1,5 +1,7 @@
 <?php
 
+/** Files d attente. Aucun job dans le projet, la table jobs reste vide */
+
 return [
 
     /*

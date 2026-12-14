@@ -1,3 +1,5 @@
+/** Appels d'API pour creer un vetement avec sa photo */
+
 import { api } from "@/services/api";
 import type { Analyse } from "@/features/ajouter/types";
 

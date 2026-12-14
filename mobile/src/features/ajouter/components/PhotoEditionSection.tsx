@@ -1,3 +1,5 @@
+/** Remplacement de la photo, a la modification */
+
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { ArrowLeft, Camera, MediaImage, Shirt } from "iconoir-react-native";

@@ -1,3 +1,5 @@
+/** Etat du formulaire d'ajout, du scan jusqu'a l'enregistrement */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "react-native";

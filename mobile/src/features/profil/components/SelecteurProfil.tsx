@@ -1,3 +1,5 @@
+/** Selecteur a defilement pour une taille ou une pointure */
+
 import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Check, NavArrowDown } from "iconoir-react-native";

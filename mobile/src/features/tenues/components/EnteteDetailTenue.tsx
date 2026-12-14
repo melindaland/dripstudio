@@ -1,3 +1,5 @@
+/** En-tete de la fiche d'une tenue : retour et favori */
+
 import { router } from "expo-router";
 import { ArrowLeft, Heart, HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";

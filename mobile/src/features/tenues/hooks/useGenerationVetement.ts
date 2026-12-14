@@ -1,3 +1,5 @@
+/** Generation, enregistrement et port d'une tenue autour d'une piece */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "react-native";

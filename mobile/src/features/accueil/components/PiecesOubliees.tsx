@@ -1,3 +1,5 @@
+/** Carrousel des pieces du dressing portees il y a longtemps */
+
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import {

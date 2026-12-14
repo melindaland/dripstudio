@@ -1,3 +1,5 @@
+/** Interrupteur clair, sombre ou automatique */
+
 import { HalfMoon, SunLight } from "iconoir-react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 

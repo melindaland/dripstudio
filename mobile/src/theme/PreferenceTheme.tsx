@@ -1,3 +1,5 @@
+/** Memorise le theme choisi et le partage a l'application */
+
 import * as SecureStore from "expo-secure-store";
 import {
   createContext,

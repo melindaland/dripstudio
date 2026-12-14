@@ -1,3 +1,5 @@
+/** Lecture et mise a jour du profil */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
 

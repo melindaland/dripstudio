@@ -1,3 +1,5 @@
+/** Bloc des informations du compte */
+
 import { Text, TextInput, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";

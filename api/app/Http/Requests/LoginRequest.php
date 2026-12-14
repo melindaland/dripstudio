@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/** Valide les identifiants envoyes a la connexion */
 class LoginRequest extends FormRequest
 {
     public function authorize(): bool

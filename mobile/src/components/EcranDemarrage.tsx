@@ -1,3 +1,5 @@
+/** Ecran affiche pendant le chargement des polices et la relecture du jeton */
+
 import * as SplashScreen from "expo-splash-screen";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";

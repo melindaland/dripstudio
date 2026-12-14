@@ -1,3 +1,5 @@
+/** Construit la source d'une photo servie par l'API, jeton compris */
+
 import { jetonActuel } from "@/services/api";
 
 /**

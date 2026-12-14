@@ -1,5 +1,7 @@
 <?php
 
+/** Connexions a la base : mysql pour l API, mysql_admin pour les migrations */
+
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 

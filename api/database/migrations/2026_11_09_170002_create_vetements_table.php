@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Un vêtement physique de la garde-robe.
  * nb_ports et derniere_fois_porte : remettre en avant les pièces oubliées.
  */
+
 return new class extends Migration
 {
     public function up(): void

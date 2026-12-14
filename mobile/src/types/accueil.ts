@@ -1,3 +1,5 @@
+/** Types de la meteo, de la proposition et du look du jour */
+
 import type { Vetement } from "@/types/dressing";
 
 /**

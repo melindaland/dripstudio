@@ -1,3 +1,5 @@
+/** En-tete de l'onglet Tenues : compteur et filtre favoris */
+
 import { Pressable, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";

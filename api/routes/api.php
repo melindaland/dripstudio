@@ -1,5 +1,7 @@
 <?php
 
+/** Routes de l API, toutes prefixees par /api */
+
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategorieController;
 use App\Http\Controllers\Api\ImageVetementController;
@@ -8,11 +10,6 @@ use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\TenueController;
 use App\Http\Controllers\Api\VetementController;
 use Illuminate\Support\Facades\Route;
-
-/**
- * Routes de l API DripStudio
- * Toutes les routes de ce fichier sont prefixees par /api
- */
 
 // Public
 

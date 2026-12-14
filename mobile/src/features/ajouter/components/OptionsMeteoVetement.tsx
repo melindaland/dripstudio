@@ -1,3 +1,5 @@
+/** Choix des temperatures, de l'impermeabilite et du coupe-vent */
+
 import { Switch, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";

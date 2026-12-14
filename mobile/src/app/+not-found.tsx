@@ -1,3 +1,5 @@
+/** Page affichee quand une URL ne correspond a aucune route */
+
 import { router } from "expo-router";
 
 import { EcranErreur } from "@/components/feedback/EcranErreur";

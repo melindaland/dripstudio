@@ -1,3 +1,5 @@
+/** Styles des ecrans de connexion et d'inscription */
+
 import { StyleSheet } from "react-native";
 
 import type { Palette } from "@/theme/couleurs";

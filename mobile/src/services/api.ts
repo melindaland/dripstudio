@@ -1,3 +1,5 @@
+/** Client HTTP unique : jeton, session expiree et messages d'erreur */
+
 import { create } from "axios";
 
 /**

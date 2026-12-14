@@ -1,3 +1,5 @@
+/** Caracteristiques d'un vetement sur sa fiche */
+
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 

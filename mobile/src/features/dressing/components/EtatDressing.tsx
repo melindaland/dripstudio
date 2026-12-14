@@ -1,3 +1,5 @@
+/** Ce que le dressing affiche quand il n'a rien a montrer */
+
 import { router } from "expo-router";
 import { Plus } from "iconoir-react-native";
 import { ActivityIndicator, Text, View } from "react-native";

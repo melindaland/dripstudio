@@ -1,3 +1,5 @@
+/** Styles du parcours d'ajout d'un vetement */
+
 import { StyleSheet } from "react-native";
 
 import type { Palette } from "@/theme/couleurs";

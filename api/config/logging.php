@@ -1,5 +1,7 @@
 <?php
 
+/** Canaux de journalisation. Par defaut un seul fichier, storage/logs/laravel.log */
+
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;

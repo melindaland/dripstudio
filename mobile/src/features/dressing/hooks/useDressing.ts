@@ -1,3 +1,5 @@
+/** Etat du dressing : filtre envoye a l'API, recherche locale */
+
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 

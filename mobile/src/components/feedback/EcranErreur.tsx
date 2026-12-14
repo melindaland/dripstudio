@@ -1,3 +1,5 @@
+/** Ecran d'erreur plein format, avec une ou deux actions de secours */
+
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

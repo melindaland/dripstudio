@@ -1,3 +1,5 @@
+/** Message d'erreur en encart, pour une section qui n'a pas pu se charger */
+
 import { WarningCircle } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 

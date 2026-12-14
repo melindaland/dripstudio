@@ -1,3 +1,5 @@
+/** Ecran du dressing : grille des vetements, recherche et filtres */
+
 import { useMemo } from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

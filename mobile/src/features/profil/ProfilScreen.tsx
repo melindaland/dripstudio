@@ -1,3 +1,5 @@
+/** Ecran de profil : mensurations, ville et statistiques */
+
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

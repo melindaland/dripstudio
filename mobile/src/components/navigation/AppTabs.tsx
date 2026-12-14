@@ -1,3 +1,5 @@
+/** Barre d'onglets dessinee a la main, avec son arc superieur */
+
 import { Tabs, router, usePathname } from "expo-router";
 import { Closet, Home, Plus, Shirt, User } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";

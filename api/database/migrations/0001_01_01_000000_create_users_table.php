@@ -1,5 +1,7 @@
 <?php
 
+/** Tables users, password_reset_tokens et sessions, livrees par Laravel */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

@@ -1,3 +1,5 @@
+/** Styles des ecrans et encarts d'erreur */
+
 import { StyleSheet } from "react-native";
 
 import type { Palette } from "@/theme/couleurs";

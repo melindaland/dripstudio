@@ -1,3 +1,5 @@
+/** En-tete du dressing : recherche et filtres par emplacement */
+
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import type { Filtre } from "@/types/dressing";

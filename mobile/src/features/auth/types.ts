@@ -1,3 +1,5 @@
+/** Types du compte et des identifiants echanges avec l'API */
+
 export type Utilisateur = {
   id: number;
   name: string;

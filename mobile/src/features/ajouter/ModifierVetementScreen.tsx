@@ -1,3 +1,5 @@
+/** Ecran de modification d'un vetement existant */
+
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";

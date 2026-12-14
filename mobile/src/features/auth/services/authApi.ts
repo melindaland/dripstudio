@@ -1,3 +1,5 @@
+/** Appels d'API d'inscription, de connexion et de deconnexion */
+
 import { api } from "@/services/api";
 import type {
   IdentifiantsConnexion,

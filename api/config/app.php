@@ -1,5 +1,7 @@
 <?php
 
+/** Identite de l application : nom, environnement, cle de chiffrement, langue */
+
 return [
 
     /*

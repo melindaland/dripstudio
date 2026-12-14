@@ -1,3 +1,5 @@
+/** Styles de la barre d'onglets */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

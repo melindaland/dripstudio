@@ -1,3 +1,5 @@
+/** Pastille indiquant depuis combien de temps une piece n'a pas ete portee */
+
 import { StyleSheet, Text, View } from "react-native";
 
 import { sombre } from "@/theme/couleurs";

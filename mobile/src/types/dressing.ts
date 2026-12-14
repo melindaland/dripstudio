@@ -1,3 +1,5 @@
+/** Types du vetement et des filtres du dressing */
+
 export type Filtre =
   | "tous"
   | "haut"

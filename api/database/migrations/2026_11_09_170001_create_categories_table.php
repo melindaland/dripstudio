@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Référentiel des catégories de vêtements.
  * Cette table est utilisée par l'algorithme de composition des tenues pour savoir quelles vêtements vont ensemble.
- * L'algorithme permet de générer des tenues completes à partir d'une sélection de vêtements, en respectant les règles de superposition et destyle.
+ * Il permet de générer des tenues complètes en respectant les règles de
+ * superposition et de style.
  */
+
 return new class extends Migration
 {
     public function up(): void

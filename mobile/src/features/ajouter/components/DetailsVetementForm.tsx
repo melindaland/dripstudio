@@ -1,3 +1,5 @@
+/** Formulaire du vetement : nom, categorie, couleur et motif */
+
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { MOTIFS } from "@/constants/motifs";

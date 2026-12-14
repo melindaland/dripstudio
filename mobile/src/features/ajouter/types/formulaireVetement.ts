@@ -1,3 +1,5 @@
+/** Forme du formulaire de vetement, partagee par l'ajout et la modification */
+
 import type { Categorie } from "@/features/ajouter/types";
 
 export type FormulaireVetement = {

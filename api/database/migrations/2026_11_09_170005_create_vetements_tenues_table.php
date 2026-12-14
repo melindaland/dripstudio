@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * Elle permet de déterminer l'empilement visuel des pièces lors du rendu de la tenue.
  * Aussi, une pièce ne peut pas figurer deux fois dans la même tenue.
  */
+
 return new class extends Migration
 {
     public function up(): void

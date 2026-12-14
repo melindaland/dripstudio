@@ -1,3 +1,5 @@
+/** Grande photo en haut de la fiche d'un vetement */
+
 import { Image } from "expo-image";
 import { ArrowLeft, EditPencil } from "iconoir-react-native";
 import { router } from "expo-router";

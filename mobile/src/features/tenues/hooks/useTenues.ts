@@ -1,3 +1,5 @@
+/** Charge les tenues enregistrees et gere le filtre favoris */
+
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 

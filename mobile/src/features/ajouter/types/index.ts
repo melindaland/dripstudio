@@ -1,3 +1,5 @@
+/** Types de la categorie et de l'analyse renvoyee par le scan */
+
 export type Categorie = {
   id: number;
   nom: string;

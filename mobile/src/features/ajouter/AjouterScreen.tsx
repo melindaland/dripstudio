@@ -1,3 +1,5 @@
+/** Ecran d'ajout d'un vetement : photo, scan puis formulaire */
+
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

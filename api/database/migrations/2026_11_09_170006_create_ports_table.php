@@ -8,10 +8,11 @@ use Illuminate\Support\Facades\Schema;
  * Historique réel des tenues portées.
  *
  * Alimente nb_ports et derniere_fois_porte sur vetements.
- * Cette table permet de savoir quelle pièces sont oubliées.
+ * Cette table permet de savoir quelles pièces sont oubliées.
  *
  * Aussi temperature_reelle permet de savoir si une tenue a été portée par 5 °C alors qu'elle était calibrée pour 15 °C.
  */
+
 return new class extends Migration
 {
     public function up(): void

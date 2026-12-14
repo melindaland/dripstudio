@@ -1,3 +1,5 @@
+/** Carte meteo du jour : temperature, vent et pluie */
+
 import { ActivityIndicator, Text, View } from "react-native";
 
 import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";

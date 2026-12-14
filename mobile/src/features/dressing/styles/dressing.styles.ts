@@ -1,3 +1,5 @@
+/** Styles de la grille du dressing */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

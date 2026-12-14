@@ -1,5 +1,7 @@
 <?php
 
+/** Tables cache et cache_locks, utilisees par le limiteur de debit */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

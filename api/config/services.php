@@ -1,5 +1,7 @@
 <?php
 
+/** Services externes : Gemini pour le scan, rembg pour le detourage */
+
 return [
 
     /*

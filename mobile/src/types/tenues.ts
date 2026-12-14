@@ -1,3 +1,5 @@
+/** Types de la tenue, de ses pieces et d'une proposition */
+
 import type { Vetement } from "@/types/dressing";
 
 export type PieceTenue = {

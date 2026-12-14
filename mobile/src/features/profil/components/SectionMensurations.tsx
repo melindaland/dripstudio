@@ -1,3 +1,5 @@
+/** Bloc des tailles et de la pointure */
+
 import { Text, View } from "react-native";
 
 import { SelecteurProfil, type OptionSelecteur } from "@/features/profil/components/SelecteurProfil";

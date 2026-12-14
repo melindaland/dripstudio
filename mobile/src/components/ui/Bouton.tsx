@@ -1,3 +1,5 @@
+/** Bouton de l'application, en quatre variantes */
+
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,

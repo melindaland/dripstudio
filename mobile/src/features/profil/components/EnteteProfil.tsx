@@ -1,3 +1,5 @@
+/** En-tete du profil, avec les trois compteurs du dressing */
+
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 

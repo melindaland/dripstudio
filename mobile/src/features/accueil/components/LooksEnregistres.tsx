@@ -1,3 +1,5 @@
+/** Carrousel horizontal des dernieres tenues enregistrees */
+
 import { router } from "expo-router";
 import {
   ActivityIndicator,

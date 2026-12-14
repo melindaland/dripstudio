@@ -1,3 +1,5 @@
+/** Styles de la fiche d'une tenue */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

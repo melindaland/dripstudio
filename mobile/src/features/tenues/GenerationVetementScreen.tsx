@@ -1,3 +1,5 @@
+/** Generation d'une tenue autour d'une piece imposee */
+
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft } from "iconoir-react-native";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";

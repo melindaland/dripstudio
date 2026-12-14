@@ -9,15 +9,15 @@ use Illuminate\Support\Facades\Log;
 /**
  * Détoure la photo d'un vêtement en appelant rembg
  *
- * rembg tourne en service permanent sur la machine, lancé par
- * rembg
+ * rembg tourne en service permanent sur la machine, sur 127.0.0.1:7001
  */
 class DetourageService
 {
     use ReduitLesImages;
 
     /**
-     * Part des pixel de li'mage quu sont opaques : en dessous de 3% ou de dessus de 97% le detiurage est considéré comme abérant
+     * Part des pixels opaques de l'image : en dessous de 3 % ou au-dessus
+     * de 97 %, le détourage est considéré comme aberrant
      */
     private const MINIMUM = 0.03;
     private const MAXIMUM = 0.97;

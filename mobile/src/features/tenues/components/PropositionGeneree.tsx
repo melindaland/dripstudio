@@ -1,3 +1,5 @@
+/** Tenue proposee par l'algorithme, avant enregistrement */
+
 import { Pressable, Text, View } from "react-native";
 
 import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";

@@ -1,5 +1,7 @@
 <?php
 
+/** Disques de stockage. Les photos vont sur le disque prive, jamais en public */
+
 return [
 
     /*

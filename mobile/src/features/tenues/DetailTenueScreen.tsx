@@ -1,3 +1,5 @@
+/** Fiche d'une tenue : collage, conseil, port et suppression */
+
 import { isAxiosError } from "axios";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, Text } from "react-native";

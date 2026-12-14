@@ -1,3 +1,5 @@
+/** Grille des tenues enregistrees, avec le filtre favoris */
+
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

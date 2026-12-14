@@ -1,3 +1,5 @@
+/** Carte du look du jour, avec ses actions porter et regenerer */
+
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 

@@ -1,3 +1,5 @@
+/** Ecran d'accueil : meteo, look du jour, pieces oubliees et looks enregistres */
+
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

@@ -1,3 +1,5 @@
+/** Look du jour en plein ecran, avec le collage de la tenue */
+
 import { router } from "expo-router";
 import { ArrowLeft } from "iconoir-react-native";
 import {

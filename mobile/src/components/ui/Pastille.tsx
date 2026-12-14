@@ -1,3 +1,5 @@
+/** Petite etiquette ronde, utilisee pour les filtres et les informations breves */
+
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ReactNode } from "react";
 

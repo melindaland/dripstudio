@@ -1,3 +1,5 @@
+/** Barre d'onglets de l'application, et garde qui renvoie vers la connexion */
+
 import AppTabs from "@/components/navigation/AppTabs";
 
 /**

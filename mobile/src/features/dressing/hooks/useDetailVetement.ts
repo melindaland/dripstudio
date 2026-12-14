@@ -1,3 +1,5 @@
+/** Lecture et retrait d'un vetement du dressing */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Alert } from "react-native";

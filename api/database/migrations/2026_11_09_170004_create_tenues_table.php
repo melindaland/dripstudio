@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Une tenue est une composition de vêtements.
  */
+
 return new class extends Migration
 {
     public function up(): void
@@ -17,7 +18,8 @@ return new class extends Migration
 
             $table->string('nom', 100)->nullable();
 
-            // Contexte météo au moment de la génération de la tenue pour permettre à lutilisateur de se souvenir de la raison pour laquelle il a choisi cette tenue.
+            // Contexte météo au moment de la génération, pour se souvenir
+            // de la raison pour laquelle cette tenue a été choisie.
             $table->decimal('temperature_generation', 4, 1)->nullable();
             $table->string('description_meteo', 100)->nullable();
 

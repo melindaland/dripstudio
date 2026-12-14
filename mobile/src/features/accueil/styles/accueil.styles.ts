@@ -1,3 +1,5 @@
+/** Styles de l'ecran d'accueil */
+
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({

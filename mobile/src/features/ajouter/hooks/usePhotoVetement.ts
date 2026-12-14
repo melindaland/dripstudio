@@ -1,3 +1,5 @@
+/** Prise de photo, envoi au scan et recuperation du detourage */
+
 import { useMutation } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";

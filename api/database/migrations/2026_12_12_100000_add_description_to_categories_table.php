@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * temps que le nom. Sans elle, le modèle doit deviner ce que « Gilet »
  * veut dire, et il se trompe
  */
+
 return new class extends Migration
 {
     public function up(): void

@@ -1,3 +1,5 @@
+/** En-tete colore a coins arrondis, utilise en haut des ecrans */
+
 import type { ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 

@@ -1,3 +1,5 @@
+/** Ce que l'onglet Tenues affiche quand il n'a pas de tenue a montrer */
+
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

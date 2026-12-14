@@ -1,3 +1,5 @@
+/** Lecture et ecriture du jeton dans le coffre du telephone */
+
 import * as SecureStore from "expo-secure-store";
 
 /**

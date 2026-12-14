@@ -1,5 +1,7 @@
 <?php
 
+/** Magasins de cache. DripStudio utilise la base, via CACHE_STORE */
+
 use Illuminate\Support\Str;
 
 return [

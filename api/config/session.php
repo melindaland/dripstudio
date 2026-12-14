@@ -1,5 +1,7 @@
 <?php
 
+/** Sessions. L API travaille par jetons, ces reglages servent peu */
+
 use Illuminate\Support\Str;
 
 return [

@@ -6,6 +6,7 @@ use App\Models\Vetement;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Support\ReglesPhoto;
 
+/** Valide la modification d un vetement : tous les champs y sont facultatifs */
 class UpdateVetementRequest extends FormRequest
 {
     public function authorize(): bool

@@ -1,3 +1,5 @@
+/** Fournit le compte connecte et le jeton a toute l'application */
+
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,

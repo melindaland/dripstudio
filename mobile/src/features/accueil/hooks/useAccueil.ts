@@ -1,3 +1,5 @@
+/** Etat de l'accueil : meteo, look du jour memorise, pieces oubliees */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import * as Location from "expo-location";

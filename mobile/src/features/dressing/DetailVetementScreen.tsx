@@ -1,3 +1,5 @@
+/** Fiche d'un vetement, avec ses actions modifier et retirer */
+
 import { isAxiosError } from "axios";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";

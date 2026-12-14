@@ -1,3 +1,5 @@
+/** Encart de conseil, avec son icone */
+
 import { SparksSolid } from "iconoir-react-native";
 import { StyleSheet, Text, View } from "react-native";
 
