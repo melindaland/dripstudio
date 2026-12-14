@@ -200,12 +200,33 @@ class TenueController extends Controller
             descriptionMeteo: $donnees['description_meteo'] ?? null,
         );
 
+        $tenue->loadCount('ports');
+
+        // 201 pour une creation, 200 quand la tenue existait deja a l identique
         return response()->json(
             ['data' => new TenueResource($tenue)],
-            201,
+            $tenue->wasRecentlyCreated ? 201 : 200,
             [],
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
+    }
+
+    /**
+     * DELETE /api/tenues/{tenue}
+     *
+     * Suppression douce : la tenue sort des listes, mais les ports
+     * gardent l historique et les pieces restent dans le dressing
+     */
+    public function destroy(int $tenue): JsonResponse
+    {
+        $piece = Tenue::query()
+            ->findOrFail($tenue);
+
+        $piece->delete();
+
+        return response()->json([
+            'message' => 'Tenue supprimée.',
+        ]);
     }
 
     /**

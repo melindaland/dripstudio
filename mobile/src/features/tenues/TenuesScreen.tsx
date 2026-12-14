@@ -1,7 +1,7 @@
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { CarteTenue } from "@/features/tenues/components/CarteTenue";
+import { CarteTenue } from "@/components/tenue/CarteTenue";
 import { EnteteTenues } from "@/features/tenues/components/EnteteTenues";
 import { EtatTenues } from "@/features/tenues/components/EtatTenues";
 import { useTenues } from "@/features/tenues/hooks/useTenues";
@@ -50,7 +50,7 @@ export default function TenuesScreen() {
         ListEmptyComponent={
           <EtatTenues mode="vide" favorisSeulement={favorisSeulement} />
         }
-        renderItem={({ item }) => <CarteTenue tenue={item} />}
+        renderItem={({ item }) => <CarteTenue tenue={item} variante="grille" />}
       />
     </SafeAreaView>
   );

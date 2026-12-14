@@ -19,14 +19,6 @@ export function creerStylesErreurs(couleurs: Palette, familles: Familles) {
       paddingVertical: 36,
       gap: 14,
     },
-    iconeFond: {
-      width: 76,
-      height: 76,
-      borderRadius: 38,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 4,
-    },
     titre: {
       color: couleurs.texte,
       fontFamily: familles.titre,

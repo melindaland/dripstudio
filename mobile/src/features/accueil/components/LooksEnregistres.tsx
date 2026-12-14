@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 
-import { CarteLookEnregistre } from "@/features/accueil/components/CarteLookEnregistre";
+import { CarteTenue } from "@/components/tenue/CarteTenue";
 import { useLooksEnregistres } from "@/features/accueil/hooks/useLooksEnregistres";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/looks-enregistres.styles";
@@ -62,7 +62,7 @@ export default function LooksEnregistres() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.liste}>
             {tenues.slice(0, 3).map((tenue) => (
-              <CarteLookEnregistre key={tenue.id} tenue={tenue} />
+              <CarteTenue key={tenue.id} tenue={tenue} variante="vignette" />
             ))}
           </View>
         </ScrollView>

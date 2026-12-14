@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 
-import { api } from "@/services/api";
+import { api, messageErreur } from "@/services/api";
 import type { Vetement } from "@/types/dressing";
 import type { Categorie } from "@/features/ajouter/types";
 import type { FormulaireVetement } from "@/features/ajouter/types/formulaireVetement";
@@ -34,21 +34,6 @@ type BrouillonEdition = {
   impermeable: boolean;
   coupeVent: boolean;
 };
-
-function messageErreur(erreur: unknown): string {
-  const reponse = erreur as {
-    response?: {
-      data?: {
-        message?: string;
-        errors?: Record<string, string[]>;
-      };
-    };
-  };
-  const erreurs = reponse.response?.data?.errors;
-
-  if (erreurs) return Object.values(erreurs).flat().join("\n");
-  return reponse.response?.data?.message ?? "Réessayez dans un instant.";
-}
 
 export function useModifierVetement(id: string) {
   const queryClient = useQueryClient();

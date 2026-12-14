@@ -66,6 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tenues/{tenue}', [TenueController::class, 'show']);
     Route::patch('/tenues/{tenue}/favori', [TenueController::class, 'favori']);
     Route::post('/tenues/{tenue}/porter', [TenueController::class, 'porter']);
+    Route::delete('/tenues/{tenue}', [TenueController::class, 'destroy']);
 
     Route::post('/vetements/analyser', [VetementController::class, 'analyser'])->middleware('throttle:10,1');
     Route::get('/vetements',  [VetementController::class, 'index']);

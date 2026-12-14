@@ -1,3 +1,10 @@
+import type { Vetement } from "@/types/dressing";
+
+/**
+ * Les pieces d'une proposition sont des vetements du dressing
+ */
+export type { Vetement };
+
 export type Meteo = {
   temperature: number;
   ressenti: number;
@@ -8,21 +15,6 @@ export type Meteo = {
   ville: string;
   latitude?: number;
   longitude?: number;
-};
-
-export type Vetement = {
-  id: number;
-  nom: string;
-  photo_url: string | null;
-  usage: {
-    nb_ports: number;
-    derniere_fois_porte: string | null;
-    jamais_porte: boolean;
-  };
-  categorie: {
-    nom: string;
-    emplacement: string;
-  } | null;
 };
 
 export type Proposition = {

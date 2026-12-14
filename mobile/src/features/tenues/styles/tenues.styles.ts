@@ -18,15 +18,6 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   ligne: { gap: 12, marginBottom: 14 },
-  carte: { flex: 1, borderRadius: 18, padding: 9, gap: 6 },
-  photoZone: {
-    aspectRatio: 0.82,
-    borderRadius: 14,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  coeur: { position: "absolute", top: 8, right: 10 },
   vide: {
     alignItems: "center",
     paddingHorizontal: 22,

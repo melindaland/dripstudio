@@ -23,14 +23,6 @@ export const styles = StyleSheet.create({
   },
   titre: { fontSize: 28, letterSpacing: -0.5 },
   sousTitre: { fontSize: 13, marginTop: 4 },
-  boutonAjouter: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  plus: { fontSize: 28, lineHeight: 32 },
   recherche: {
     height: 46,
     borderWidth: 1,
@@ -73,14 +65,6 @@ export const styles = StyleSheet.create({
   },
   titreVide: { fontSize: 20, textAlign: "center" },
   texteVide: { fontSize: 14, textAlign: "center", lineHeight: 21 },
-  boutonRond: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 10,
-  },
   boutonPrincipal: {
     minHeight: 46,
     borderRadius: 23,

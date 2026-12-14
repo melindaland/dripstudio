@@ -2,16 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "react-native";
 
-import { api } from "@/services/api";
+import { api, messageErreur } from "@/services/api";
 import type { PropositionTenue } from "@/types/tenues";
 
 type TenueEnregistree = { id: number };
 type ResultatPort = { tenueId: number; nouveauPort: boolean };
-
-function messageErreur(erreur: unknown, secours: string): string {
-  const reponse = erreur as { response?: { data?: { message?: string } } };
-  return reponse.response?.data?.message ?? secours;
-}
 
 function donneesTenue(proposition: PropositionTenue) {
   return {

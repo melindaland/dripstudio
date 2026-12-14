@@ -91,3 +91,39 @@ api.interceptors.response.use(
     return Promise.reject(erreur);
   },
 );
+
+/**
+ * Message d'erreur lisible a partir d'une erreur axios
+ *
+ * Laravel renvoie "errors" champ par champ sur une validation refusee (422)
+ * et "message" sur les autres echecs. Sans reponse du tout, il reste le
+ * texte de secours
+ */
+export function messageErreur(
+  erreur: unknown,
+  secours = "Réessayez dans un instant.",
+): string {
+  const reponse = erreur as {
+    response?: {
+      status?: number;
+      data?: {
+        message?: string;
+        errors?: Record<string, string[]>;
+      };
+    };
+  };
+
+  // 429 vient de la limitation de debit : le message du serveur
+  // n explique pas a l utilisatrice combien de temps patienter
+  if (reponse.response?.status === 429) {
+    return "Trop de tentatives. Patientez une minute avant de réessayer.";
+  }
+
+  const erreurs = reponse.response?.data?.errors;
+
+  if (erreurs) {
+    return Object.values(erreurs).flat().join("\n");
+  }
+
+  return reponse.response?.data?.message ?? secours;
+}

@@ -4,14 +4,9 @@ import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
 
 import { useAuth } from "../../auth/AuthProvider";
-import { api } from "@/services/api";
+import { api, messageErreur } from "@/services/api";
 import type { LookDuJour, Meteo, Proposition, Vetement } from "@/types/accueil";
 import type { Profil } from "@/types/profil";
-
-function messageErreur(erreur: unknown, secours: string): string {
-  const reponse = erreur as { response?: { data?: { message?: string } } };
-  return reponse.response?.data?.message ?? secours;
-}
 
 /**
  * Le look du jour est garde sur le telephone, une fois par jour

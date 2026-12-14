@@ -107,6 +107,12 @@ class TenueService
      * Enregistre une tenue validee
      *
      * L ordre du tableau d identifiants devient l ordre d affichage
+     *
+     * Une tenue faite exactement des memes pieces est renvoyee telle
+     * quelle au lieu d etre recreee : le meme look genere deux fois,
+     * ou enregistre depuis l accueil puis depuis la generation, ne doit
+     * pas apparaitre deux fois dans la liste. L appelante distingue les
+     * deux cas avec wasRecentlyCreated
      */
     public function enregistrer(
         array $vetementIds,
@@ -114,6 +120,14 @@ class TenueService
         ?string $descriptionMeteo = null,
     ): Tenue {
         return DB::transaction(function () use ($vetementIds, $temperature, $descriptionMeteo) {
+            $ids = array_values(array_unique(array_map('intval', $vetementIds)));
+
+            $identique = $this->tenueAvecExactement($ids);
+
+            if ($identique !== null) {
+                return $identique->load(['vetements.categorie', 'vetements.images']);
+            }
+
             $tenue = Tenue::create([
                 'user_id'                => Auth::id(),
                 'temperature_generation' => $temperature,
@@ -121,12 +135,42 @@ class TenueService
                 'est_favori'             => false,
             ]);
 
-            foreach (array_values($vetementIds) as $position => $id) {
+            foreach ($ids as $position => $id) {
                 $tenue->vetements()->attach($id, ['ordre_affichage' => $position + 1]);
             }
 
             return $tenue->load(['vetements.categorie', 'vetements.images']);
         });
+    }
+
+    /**
+     * Tenue de l utilisatrice composee exactement de ces pieces
+     *
+     * L ordre d empilement ne compte pas : deux tenues faites des memes
+     * pieces sont la meme tenue, quel que soit l ordre d affichage
+     *
+     * withTrashed dans les deux sous-requetes : une piece retiree du
+     * dressing reste rattachee aux tenues qui la contenaient. Sans cela
+     * elle ne serait pas comptee, et une tenue de trois pieces dont une
+     * supprimee passerait pour une tenue de deux pieces
+     *
+     * Une tenue deja supprimee ne compte pas : la portee SoftDeletes
+     * l ecarte, donc reenregistrer un look efface en cree bien un neuf
+     */
+    private function tenueAvecExactement(array $ids): ?Tenue
+    {
+        return Tenue::query()
+            ->whereHas(
+                'vetements',
+                fn($requete) => $requete->withTrashed()->whereIn('vetements.id', $ids),
+                '=',
+                count($ids),
+            )
+            ->whereDoesntHave(
+                'vetements',
+                fn($requete) => $requete->withTrashed()->whereNotIn('vetements.id', $ids),
+            )
+            ->first();
     }
 
     /**

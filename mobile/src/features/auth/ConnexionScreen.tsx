@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "./AuthProvider";
+import { messageErreur } from "@/services/api";
 import { creerStylesAuth } from "./styles/auth.styles";
 import { useTheme } from "@/theme/useTheme";
 
@@ -35,23 +36,8 @@ export default function ConnexionScreen() {
 
     try {
       await connecter({ email: email.trim(), password: motDePasse });
-    } catch (e: any) {
-      const champs = e.response?.data?.errors;
-
-      /**
-       * 429 vient de la limitation de debit
-       */
-      if (e.response?.status === 429) {
-        setErreur(
-          "Trop de tentatives. Patientez une minute avant de réessayer.",
-        );
-      } else {
-        setErreur(
-          champs
-            ? Object.values(champs).flat().join("\n")
-            : (e.response?.data?.message ?? "Connexion impossible, réessayez."),
-        );
-      }
+    } catch (e) {
+      setErreur(messageErreur(e, "Connexion impossible, réessayez."));
     } finally {
       setEnCours(false);
     }
