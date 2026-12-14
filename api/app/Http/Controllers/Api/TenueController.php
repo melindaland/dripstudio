@@ -13,7 +13,9 @@ use App\Services\TenueService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Génération et enregistrement des tenues
@@ -98,9 +100,10 @@ class TenueController extends Controller
             }
         }
 
-        $profil = Profil::first();
-        $latitude  = $donnees['latitude']  ?? $profil?->latitude;
-        $longitude = $donnees['longitude'] ?? $profil?->longitude;
+        // firstOrCreate : une nouvelle utilisatrice n a pas encore de profil
+        $profil = Profil::firstOrCreate(['user_id' => Auth::id()]);
+        $latitude  = $donnees['latitude']  ?? $profil->latitude;
+        $longitude = $donnees['longitude'] ?? $profil->longitude;
 
         if ($latitude === null || $longitude === null) {
             return response()->json(['message' => 'Aucune position disponible'], 422);
@@ -169,12 +172,21 @@ class TenueController extends Controller
     {
         $donnees = $request->validate([
             'vetement_ids'      => ['required', 'array', 'min:1'],
-            'vetement_ids.*'    => ['integer', 'exists:vetements,id'],
+            /**
+             * la portee AppartientAUtilisateur ne s applique pas et le
+             * vetement d une autre personne serait accepte
+             */
+            'vetement_ids.*'    => [
+                'integer',
+                'distinct',
+                Rule::exists('vetements', 'id')->where('user_id', Auth::id()),
+            ],
             'temperature'       => ['required', 'numeric', 'between:-50,60'],
             'description_meteo' => ['nullable', 'string', 'max:100'],
         ], [
             'vetement_ids.required' => 'La tenue doit contenir au moins une pièce.',
             'vetement_ids.*.exists' => 'Un des vêtements de la tenue n\'existe pas.',
+            'vetement_ids.*.distinct' => 'Une même pièce ne peut pas figurer deux fois dans la tenue.',
         ]);
 
         $tenue = $tenues->enregistrer(
