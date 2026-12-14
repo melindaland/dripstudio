@@ -13,15 +13,8 @@ export function creerStylesProfil(couleurs: Palette, familles: Familles) {
   return StyleSheet.create({
     ecran: { flex: 1, backgroundColor: couleurs.fond },
     contenuProfil: { paddingBottom: 30, gap: 20 },
-    enteteProfil: {
-      backgroundColor: couleurs.encre,
-      paddingHorizontal: 20,
-      paddingTop: 16,
-      paddingBottom: 20,
-      gap: 14,
-      borderBottomLeftRadius: 24,
-      borderBottomRightRadius: 24,
-    },
+    // Memes valeurs que entete, enteteLigne, date et bonjour de l accueil
+    texteEnteteProfil: { gap: 6 },
     ligneEnteteProfil: {
       flexDirection: "row",
       alignItems: "center",
@@ -31,10 +24,10 @@ export function creerStylesProfil(couleurs: Palette, familles: Familles) {
     surTitreProfil: {
       color: couleurs.surEncreDoux,
       fontFamily: familles.corpsGras,
-      fontSize: 11,
-      letterSpacing: 1.2,
+      fontSize: 12,
+      letterSpacing: 1,
     },
-    nomProfil: { color: couleurs.surEncre, fontSize: 26, letterSpacing: -0.5 },
+    nomProfil: { color: couleurs.surEncre, fontSize: 28, letterSpacing: -0.5 },
     grilleStatistiques: { flexDirection: "row", gap: 8 },
     carteStatistique: {
       flex: 1,

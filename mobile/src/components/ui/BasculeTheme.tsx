@@ -1,25 +1,23 @@
-import { HalfMoon, SmartphoneDevice, SunLight } from "iconoir-react-native";
+import { HalfMoon, SunLight } from "iconoir-react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { usePreferenceTheme, type ModeTheme } from "@/theme/PreferenceTheme";
+import { usePreferenceTheme } from "@/theme/PreferenceTheme";
 import { useTheme } from "@/theme/useTheme";
 
+/**
+ * Personne choisit deja clair ou sombre
+ */
 const SEGMENTS = [
-  { mode: "systeme", libelle: "Suivre le téléphone", Icone: SmartphoneDevice },
   { mode: "clair", libelle: "Apparence claire", Icone: SunLight },
   { mode: "sombre", libelle: "Apparence sombre", Icone: HalfMoon },
-] as const satisfies readonly {
-  mode: ModeTheme;
-  libelle: string;
-  Icone: unknown;
-}[];
+] as const;
 
 type Props = {
   surFondSombre?: boolean;
 };
 
 export function BasculeTheme({ surFondSombre = false }: Props) {
-  const { mode, definirMode } = usePreferenceTheme();
+  const { definirMode, sombreActif } = usePreferenceTheme();
   const { couleurs } = useTheme();
 
   const fondPiste = surFondSombre
@@ -36,7 +34,7 @@ export function BasculeTheme({ surFondSombre = false }: Props) {
       accessibilityLabel="Apparence de l'application"
     >
       {SEGMENTS.map(({ mode: valeur, libelle, Icone }) => {
-        const actif = mode === valeur;
+        const actif = valeur === "sombre" ? sombreActif : !sombreActif;
 
         return (
           <Pressable

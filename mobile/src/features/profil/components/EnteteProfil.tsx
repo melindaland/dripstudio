@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompacte";
 import { BasculeTheme } from "@/components/ui/BasculeTheme";
+import { EnteteEncre } from "@/components/ui/EnteteEncre";
 
 import type { StatistiquesProfil } from "@/features/profil/hooks/useStatistiquesProfil";
 import { useTheme } from "@/theme/useTheme";
@@ -16,12 +17,23 @@ type Props = {
   onReessayer: () => void;
 };
 
-export function EnteteProfil({ pseudo, statistiques, chargement, erreur, onReessayer }: Props) {
+export function EnteteProfil({
+  pseudo,
+  statistiques,
+  chargement,
+  erreur,
+  onReessayer,
+}: Props) {
   const { couleurs, familles } = useTheme();
   const styles = creerStylesProfil(couleurs, familles);
-  const tauxRotation = statistiques && statistiques.nombrePieces > 0
-    ? Math.round(((statistiques.nombrePieces - statistiques.jamaisPortees) / statistiques.nombrePieces) * 100)
-    : 0;
+  const tauxRotation =
+    statistiques && statistiques.nombrePieces > 0
+      ? Math.round(
+          ((statistiques.nombrePieces - statistiques.jamaisPortees) /
+            statistiques.nombrePieces) *
+            100,
+        )
+      : 0;
 
   const message = chargement
     ? "Calcul de l’activité de votre dressing…"
@@ -29,19 +41,25 @@ export function EnteteProfil({ pseudo, statistiques, chargement, erreur, onReess
       ? "Les statistiques sont momentanément indisponibles."
       : !statistiques || statistiques.nombrePieces === 0
         ? "Ajoutez des pièces pour suivre votre dressing."
-        : "Vous avez fait tourner " + tauxRotation + " % de votre garde-robe. " +
-          statistiques.jamaisPortees + " pièces attendent encore leur tour.";
+        : "Vous avez fait tourner " +
+          tauxRotation +
+          " % de votre garde-robe. " +
+          statistiques.jamaisPortees +
+          " pièces attendent encore leur tour.";
 
   return (
-    <View style={styles.enteteProfil}>
-      <View style={styles.ligneEnteteProfil}>
-        <View>
+    <EnteteEncre>
+      <View style={styles.texteEnteteProfil}>
+        <View style={styles.ligneEnteteProfil}>
           <Text style={styles.surTitreProfil}>COMPTE</Text>
-          <Text numberOfLines={1} style={[styles.nomProfil, { fontFamily: familles.titre }]}>
-            {pseudo || "Mon profil"}
-          </Text>
+          <BasculeTheme surFondSombre />
         </View>
-        <BasculeTheme surFondSombre />
+        <Text
+          numberOfLines={1}
+          style={[styles.nomProfil, { fontFamily: familles.titre }]}
+        >
+          {pseudo || "Mon profil"}
+        </Text>
       </View>
 
       <View style={styles.grilleStatistiques}>
@@ -71,7 +89,7 @@ export function EnteteProfil({ pseudo, statistiques, chargement, erreur, onReess
           <Text style={styles.texteConseilProfil}>{message}</Text>
         </View>
       )}
-    </View>
+    </EnteteEncre>
   );
 }
 
@@ -81,21 +99,35 @@ type CarteStatistiqueProps = {
   accent?: boolean;
 };
 
-function CarteStatistique({ valeur, libelle, accent = false }: CarteStatistiqueProps) {
+function CarteStatistique({
+  valeur,
+  libelle,
+  accent = false,
+}: CarteStatistiqueProps) {
   const { couleurs, familles } = useTheme();
   const styles = creerStylesProfil(couleurs, familles);
 
   return (
-    <View style={[styles.carteStatistique, accent && styles.carteStatistiqueAccent]}>
+    <View
+      style={[styles.carteStatistique, accent && styles.carteStatistiqueAccent]}
+    >
       <Text
         style={[
           styles.valeurStatistique,
-          { color: accent ? couleurs.fond : couleurs.surEncre, fontFamily: familles.corpsGras },
+          {
+            color: accent ? couleurs.surLime : couleurs.surEncre,
+            fontFamily: familles.corpsGras,
+          },
         ]}
       >
         {valeur}
       </Text>
-      <Text style={[styles.libelleStatistique, accent && styles.libelleStatistiqueAccent]}>
+      <Text
+        style={[
+          styles.libelleStatistique,
+          accent && styles.libelleStatistiqueAccent,
+        ]}
+      >
         {libelle}
       </Text>
     </View>
