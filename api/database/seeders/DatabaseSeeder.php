@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CategorieSeeder::class,
+            // Apres les categories : le compte de demonstration les retrouve par leur nom
+            DemoSeeder::class,
         ]);
 
         $this->command->info('Categories de vetements installees.');

@@ -1,0 +1,272 @@
+{
+    "profil": {
+        "pseudo": "meli",
+        "taille_haut": null,
+        "taille_bas": null,
+        "pointure": null,
+        "ville_defaut": "Montbéliard",
+        "latitude": 48.8566,
+        "longitude": 2.3522
+    },
+    "vetements": [
+        {
+            "cle": "v1",
+            "categorie": "Pull",
+            "nom": "Pull jaune moutarde",
+            "couleur_hex": "#D4C754",
+            "motif": "Uni",
+            "temp_min": -5,
+            "temp_max": 18,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "pull-jaune-moutarde-zjzbds.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "pull-jaune-moutarde-rkyzwj.png"
+                }
+            ]
+        },
+        {
+            "cle": "v2",
+            "categorie": "Pantalon",
+            "nom": "Pantalon gris large",
+            "couleur_hex": "#8C8E93",
+            "motif": "Uni",
+            "temp_min": -5,
+            "temp_max": 28,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "pantalon-gris-large-iixasw.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "pantalon-gris-large-mwjq7v.png"
+                }
+            ]
+        },
+        {
+            "cle": "v3",
+            "categorie": "Pull",
+            "nom": "Pull kaki côtelé",
+            "couleur_hex": "#70693A",
+            "motif": "Uni",
+            "temp_min": -5,
+            "temp_max": 18,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "pull-kaki-cotele-9iyosr.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "pull-kaki-cotele-zckx4w.png"
+                }
+            ]
+        },
+        {
+            "cle": "v4",
+            "categorie": "Cardigan",
+            "nom": "Cardigan gris foncé",
+            "couleur_hex": "#3A3D40",
+            "motif": "Uni",
+            "temp_min": 5,
+            "temp_max": 20,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 0,
+            "derniere_fois_porte": null,
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "cardigan-gris-fonce-05kzqp.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "cardigan-gris-fonce-injapk.png"
+                }
+            ]
+        },
+        {
+            "cle": "v5",
+            "categorie": "Pantalon",
+            "nom": "Pantalon rayé marron",
+            "couleur_hex": "#4A3B32",
+            "motif": "Rayé",
+            "temp_min": -5,
+            "temp_max": 28,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "pantalon-raye-marron-swahsn.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "pantalon-raye-marron-kfdpxp.png"
+                }
+            ]
+        },
+        {
+            "cle": "v6",
+            "categorie": "Doudoune",
+            "nom": "Doudoune noire",
+            "couleur_hex": "#000000",
+            "motif": "Uni",
+            "temp_min": -15,
+            "temp_max": 8,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 2,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "doudoune-noire-kgj8q4.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "doudoune-noire-rcmi9u.png"
+                }
+            ]
+        },
+        {
+            "cle": "v7",
+            "categorie": "Bottines",
+            "nom": "Bottines fourrées beige",
+            "couleur_hex": "#D4B297",
+            "motif": "Uni",
+            "temp_min": -5,
+            "temp_max": 20,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "bottines-fourrees-beige-eywart.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "bottines-fourrees-beige-b8oj9z.png"
+                }
+            ]
+        },
+        {
+            "cle": "v8",
+            "categorie": "Baskets",
+            "nom": "Baskets Adidas Spezial",
+            "couleur_hex": "#5A2834",
+            "motif": "Uni",
+            "temp_min": -5,
+            "temp_max": 35,
+            "impermeable": false,
+            "coupe_vent": false,
+            "nb_ports": 1,
+            "derniere_fois_porte": "2026-12-14",
+            "images": [
+                {
+                    "type": "originale",
+                    "dossier": "vetements",
+                    "fichier": "baskets-adidas-spezial-2fo04p.jpg"
+                },
+                {
+                    "type": "detouree",
+                    "dossier": "detourees",
+                    "fichier": "baskets-adidas-spezial-9a6m78.png"
+                }
+            ]
+        }
+    ],
+    "tenues": [
+        {
+            "cle": "t1",
+            "nom": null,
+            "temperature_generation": "5.6",
+            "description_meteo": "Couvert",
+            "est_favori": false,
+            "pieces": [
+                {
+                    "vetement": "v5",
+                    "ordre_affichage": 1
+                },
+                {
+                    "vetement": "v7",
+                    "ordre_affichage": 2
+                },
+                {
+                    "vetement": "v3",
+                    "ordre_affichage": 3
+                },
+                {
+                    "vetement": "v6",
+                    "ordre_affichage": 4
+                }
+            ],
+            "ports": [
+                {
+                    "date_portee": "2026-12-14",
+                    "temperature_reelle": null
+                }
+            ]
+        },
+        {
+            "cle": "t2",
+            "nom": null,
+            "temperature_generation": "5.8",
+            "description_meteo": "Couvert",
+            "est_favori": true,
+            "pieces": [
+                {
+                    "vetement": "v2",
+                    "ordre_affichage": 1
+                },
+                {
+                    "vetement": "v8",
+                    "ordre_affichage": 2
+                },
+                {
+                    "vetement": "v1",
+                    "ordre_affichage": 3
+                },
+                {
+                    "vetement": "v6",
+                    "ordre_affichage": 4
+                }
+            ],
+            "ports": []
+        }
+    ]
+}
