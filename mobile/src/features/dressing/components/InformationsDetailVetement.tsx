@@ -1,6 +1,10 @@
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { BlocConseil } from "@/components/ui/BlocConseil";
+import { Bouton } from "@/components/ui/Bouton";
+import { Pastille } from "@/components/ui/Pastille";
+import { COULEURS } from "@/constants/couleurs-vetements";
 import type { Vetement } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/detail-vetement.styles";
@@ -8,6 +12,32 @@ import { styles } from "../styles/detail-vetement.styles";
 type Props = {
   vetement: Vetement;
 };
+
+function nomCouleur(hex: string): string {
+  const trouvee = COULEURS.find(
+    (couleur) => couleur.hex.toLowerCase() === hex.toLowerCase(),
+  );
+  return trouvee ? trouvee.nom : hex;
+}
+
+/** Phrase du bloc conseil, tiree de l historique de port */
+function conseil(vetement: Vetement): string {
+  if (vetement.usage.jamais_porte) {
+    return "Elle n'a jamais quitté le cintre. Composez une tenue autour d'elle pour la sortir enfin.";
+  }
+
+  const derniere = vetement.usage.derniere_fois_porte;
+  if (derniere) {
+    const mois = Math.floor(
+      (Date.now() - new Date(derniere).getTime()) / (1000 * 60 * 60 * 24 * 30),
+    );
+    if (mois >= 2) {
+      return `Pas portée depuis ${mois} mois. C'est le bon moment pour la remettre en rotation.`;
+    }
+  }
+
+  return "Cette pièce tourne bien dans votre garde-robe.";
+}
 
 export function InformationsDetailVetement({ vetement }: Props) {
   const { couleurs, familles } = useTheme();
@@ -31,108 +61,90 @@ export function InformationsDetailVetement({ vetement }: Props) {
           {vetement.nom}
         </Text>
         {vetement.usage.jamais_porte ? (
-          <Text
-            style={[
-              styles.badge,
-              {
-                backgroundColor: couleurs.lime,
-                color: couleurs.texte,
-                fontFamily: familles.corpsGras,
-              },
-            ]}
-          >
-            Jamais portée
-          </Text>
+          <Pastille libelle="Jamais portée" accent petite />
         ) : null}
       </View>
-
       <View style={styles.pastilles}>
-        {vetement.categorie?.emplacement ? (
-          <Text style={[styles.pastille, { borderColor: couleurs.bordure, color: couleurs.texte }]}>
-            {vetement.categorie.emplacement}
-          </Text>
+        {vetement.categorie ? (
+          <Pastille libelle={vetement.categorie.nom} petite />
         ) : null}
         {vetement.couleur_hex ? (
-          <Text style={[styles.pastille, { borderColor: couleurs.bordure, color: couleurs.texte }]}>
-            {vetement.couleur_hex}
-          </Text>
+          <Pastille libelle={nomCouleur(vetement.couleur_hex)} petite />
         ) : null}
-        {vetement.motif ? (
-          <Text style={[styles.pastille, { borderColor: couleurs.bordure, color: couleurs.texte }]}>
-            {vetement.motif}
-          </Text>
-        ) : null}
-        <Text style={[styles.pastille, { borderColor: couleurs.bordure, color: couleurs.texte }]}>
-          {vetement.temperatures.min} à {vetement.temperatures.max}°
-        </Text>
+        {vetement.motif ? <Pastille libelle={vetement.motif} petite /> : null}
+        <Pastille
+          libelle={`${vetement.temperatures.min} à ${vetement.temperatures.max}°`}
+          petite
+        />
       </View>
-
       <View style={styles.stats}>
         <View
           style={[
             styles.stat,
-            { borderColor: couleurs.bordure, backgroundColor: couleurs.surface },
+            {
+              borderColor: couleurs.bordure,
+              backgroundColor: couleurs.surface,
+            },
           ]}
         >
-          <Text style={[styles.valeurStat, { color: couleurs.texte, fontFamily: familles.corpsGras }]}>
+          <Text
+            style={[
+              styles.valeurStat,
+              { color: couleurs.texte, fontFamily: familles.corpsGras },
+            ]}
+          >
             {vetement.usage.nb_ports}
           </Text>
-          <Text style={[styles.libelleStat, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>
-            {vetement.usage.nb_ports > 1 ? "ports enregistrés" : "port enregistré"}
+          <Text
+            style={[
+              styles.libelleStat,
+              { color: couleurs.texteSecondaire, fontFamily: familles.corps },
+            ]}
+          >
+            {vetement.usage.nb_ports > 1
+              ? "ports enregistrés"
+              : "port enregistré"}
           </Text>
         </View>
 
         <View
           style={[
             styles.stat,
-            { borderColor: couleurs.bordure, backgroundColor: couleurs.surface },
+            {
+              borderColor: couleurs.bordure,
+              backgroundColor: couleurs.surface,
+            },
           ]}
         >
-          <Text style={[styles.valeurStat, { color: couleurs.texte, fontFamily: familles.corpsGras }]}>
+          <Text
+            style={[
+              styles.valeurStat,
+              { color: couleurs.texte, fontFamily: familles.corpsGras },
+            ]}
+          >
             {derniereFois}
           </Text>
-          <Text style={[styles.libelleStat, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>
+          <Text
+            style={[
+              styles.libelleStat,
+              { color: couleurs.texteSecondaire, fontFamily: familles.corps },
+            ]}
+          >
             dernière fois portée
           </Text>
         </View>
       </View>
-
-      <Text
-        style={[
-          styles.note,
-          {
-            backgroundColor: couleurs.surface2,
-            color: couleurs.texte,
-            fontFamily: familles.corps,
-          },
-        ]}
-      >
-        Cette pièce sera conservée dans la tenue proposée, même si la météo ne correspond pas à sa plage de température.
-      </Text>
-
-      <Pressable
+      <BlocConseil texte={conseil(vetement)} />
+      <Bouton
+        libelle="Composer une tenue avec"
+        pleineLargeur
         onPress={() =>
           router.push({
             pathname: "/generation/[vetementId]",
             params: { vetementId: String(vetement.id) },
           })
         }
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.boutonPrincipal,
-          { backgroundColor: couleurs.boutonFond },
-          pressed && { opacity: 0.8 },
-        ]}
-      >
-        <Text
-          style={[
-            styles.texteBouton,
-            { color: couleurs.boutonTexte, fontFamily: familles.corpsGras },
-          ]}
-        >
-          La porter aujourd’hui
-        </Text>
-      </Pressable>
+      />
     </View>
   );
 }
