@@ -1,10 +1,10 @@
-import { Image } from "expo-image";
 import { Pressable, Text, View } from "react-native";
 
+import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";
+import { Pastille } from "@/components/ui/Pastille";
 import type { PropositionTenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/generation-vetement.styles";
-import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   proposition: PropositionTenue;
@@ -49,54 +49,21 @@ export function PropositionGeneree({
           ) : null}
         </View>
 
-        <View style={styles.listePieces}>
-          {proposition.pieces.map((piece) => {
-            const estPieceChoisie = piece.id === vetementForceId;
+        {/* Les pieces superposees, comme sur l accueil */}
+        <View style={styles.collage}>
+          <MiseAPlatTenue pieces={proposition.pieces} hauteur="100%" />
+        </View>
 
-            return (
-              <View
-                key={piece.id}
-                style={[
-                  styles.piece,
-                  {
-                    backgroundColor: couleurs.surface,
-                    borderColor: estPieceChoisie ? couleurs.lime : couleurs.bordure,
-                    borderWidth: estPieceChoisie ? 2 : 1,
-                  },
-                ]}
-              >
-                <View style={[styles.photoZone, { backgroundColor: couleurs.sauge }]}>
-                  {piece.photo_url ? (
-                    <Image
-                      source={sourcePhoto(piece.photo_url)}
-                      contentFit="cover"
-                      style={styles.photo}
-                    />
-                  ) : (
-                    <Text style={{ color: couleurs.texteSecondaire, fontSize: 10 }}>
-                      Photo
-                    </Text>
-                  )}
-                </View>
-                <View style={styles.textePiece}>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.nomPiece, { color: couleurs.texte, fontFamily: familles.corpsGras }]}
-                  >
-                    {piece.nom}
-                  </Text>
-                  <Text style={[styles.categorie, { color: couleurs.texteSecondaire, fontFamily: familles.corps }]}>
-                    {piece.categorie?.nom ?? "Vêtement"}
-                  </Text>
-                  {estPieceChoisie ? (
-                    <Text style={[styles.selection, { color: couleurs.lien, fontFamily: familles.corpsGras }]}>
-                      Pièce choisie
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            );
-          })}
+        {/* Les noms, la piece choisie en lime */}
+        <View style={styles.pastilles}>
+          {proposition.pieces.map((piece) => (
+            <Pastille
+              key={piece.id}
+              petite
+              libelle={piece.nom}
+              accent={piece.id === vetementForceId}
+            />
+          ))}
         </View>
       </View>
 
