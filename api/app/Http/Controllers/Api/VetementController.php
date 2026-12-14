@@ -286,7 +286,7 @@ class VetementController extends Controller
         );
     }
 
-    // ══════════════════ Détourage ══════════════════
+    // Détourage
 
     /**
      * Range le PNG détouré et décrit le résultat pour le mobile

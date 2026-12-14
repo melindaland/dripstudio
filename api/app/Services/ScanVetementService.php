@@ -77,7 +77,7 @@ class ScanVetementService
         return $resultat;
     }
 
-    // ══════════════════ 1. La couleur ══════════════════
+    // 1. La couleur
 
     /**
      * Trouve la couleur dominante du vêtement
@@ -143,7 +143,7 @@ class ScanVetementService
         );
     }
 
-    // ══════════════════ 2. La reconnaissance ══════════════════
+    // 2. La reconnaissance
 
     /**
      * Prépare une version légère de la photo pour l'envoi

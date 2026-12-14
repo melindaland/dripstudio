@@ -51,7 +51,7 @@ class Vetement extends Model
         ];
     }
 
-    // ───────────────────────── Relations ─────────────────────────
+    // Relations
 
     public function categorie(): BelongsTo
     {
@@ -69,7 +69,7 @@ class Vetement extends Model
                     ->withPivot('ordre_affichage');
     }
 
-    // ───────────────────── Scopes de l'algorithme ─────────────────────
+    // Scopes de l'algorithme
 
     /**
      * Pièces dont la plage d'usage couvre la température donnée.

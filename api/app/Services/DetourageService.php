@@ -45,7 +45,7 @@ class DetourageService
         return $this->recadrer($png) ?? $png;
     }
 
-    // ══════════════════ 1. Préparer l'image ══════════════════
+    // 1. Préparer l'image
 
     /**
      * Réduit la photo avant l'envoi
@@ -94,7 +94,7 @@ class DetourageService
         return $binaire;
     }
 
-    // ══════════════════ 2. Appeler rembg ══════════════════
+    // 2. Appeler rembg
 
     private function appeler(string $jpeg): ?string
     {
@@ -128,7 +128,7 @@ class DetourageService
         }
     }
 
-    // ══════════════════ 3. Recadrer ══════════════════
+    // 3. Recadrer
 
     /**
      * Supprime la marge transparente autour du vetement
@@ -170,7 +170,7 @@ class DetourageService
         return $binaire;
     }
 
-    // ══════════════════ 3. Vérifier le résultat ══════════════════
+    // 4. Vérifier le résultat
 
     /**
      * Refuse un détourage aberrant plutôt que d'abîmer la photo
