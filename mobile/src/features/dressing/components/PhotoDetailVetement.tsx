@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { Vetement } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
+import { useCompact } from "@/theme/useCompact";
 import { styles } from "../styles/detail-vetement.styles";
 import { sourcePhoto } from "@/services/photo";
 
@@ -14,9 +15,10 @@ type Props = {
 
 export function PhotoDetailVetement({ vetement }: Props) {
   const { couleurs, familles } = useTheme();
+  const compact = useCompact();
 
   return (
-    <View style={[styles.imageZone, { backgroundColor: couleurs.sauge }]}>
+    <View style={[styles.imageZone, { backgroundColor: couleurs.sauge }, compact && { height: 240 }]}>
       {vetement.photo_url ? (
         <Image
           source={sourcePhoto(vetement.photo_url)}

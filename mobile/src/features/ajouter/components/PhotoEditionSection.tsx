@@ -4,6 +4,7 @@ import { ArrowLeft, Camera, MediaImage, Shirt } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";
+import { useCompact } from "@/theme/useCompact";
 import { styles } from "../styles/modifier-vetement.styles";
 
 type Props = {
@@ -20,9 +21,10 @@ export function PhotoEditionSection({
   onPhotoGalerie,
 }: Props) {
   const { couleurs, familles } = useTheme();
+  const compact = useCompact();
 
   return (
-    <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }]}>
+    <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }, compact && { height: 200 }]}>
       {photoUri ? (
         <Image source={{ uri: photoUri }} contentFit="cover" style={styles.photo} />
       ) : (

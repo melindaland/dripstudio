@@ -6,12 +6,14 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
 import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
 import { useTheme } from "@/theme/useTheme";
+import { useCompact } from "@/theme/useCompact";
 import { sourcePhoto } from "@/services/photo";
 
 type Props = { capture: CaptureVetementController };
 
 export function PhotoCaptureSection({ capture }: Props) {
   const { couleurs, familles } = useTheme();
+  const compact = useCompact();
   const styles = useMemo(
     () => creerStylesCapture(couleurs, familles),
     [couleurs, familles],
@@ -31,7 +33,7 @@ export function PhotoCaptureSection({ capture }: Props) {
 
   return (
     <>
-      <View style={styles.zonePhoto}>
+      <View style={[styles.zonePhoto, compact && { height: 220 }]}>
         {capture.photoUri ? (
           <Image
             /**

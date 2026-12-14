@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import type { Tenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
+import { useCompact } from "@/theme/useCompact";
 import { styles } from "../styles/detail-tenue.styles";
 import { sourcePhoto } from "@/services/photo";
 
@@ -10,9 +11,10 @@ type Props = { tenue: Tenue };
 
 export function ApercuTenue({ tenue }: Props) {
   const { couleurs, familles } = useTheme();
+  const compact = useCompact();
 
   return (
-    <View style={[styles.apercu, { backgroundColor: couleurs.sauge }]}>
+    <View style={[styles.apercu, { backgroundColor: couleurs.sauge }, compact && { minHeight: 300 }]}>
       <View style={styles.pastilles}>
         {tenue.contexte.description && (
           <Text
