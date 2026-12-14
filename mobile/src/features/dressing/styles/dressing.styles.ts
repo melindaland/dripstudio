@@ -42,11 +42,15 @@ export const styles = StyleSheet.create({
   defilementFiltres: { marginHorizontal: -20 },
   filtres: { flexDirection: "row", gap: 8, paddingHorizontal: 20 },
   filtre: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     borderWidth: 1,
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
+  pointFiltre: { width: 7, height: 7, borderRadius: 4 },
   ligneGrille: { gap: 12, marginBottom: 16 },
   carte: { flex: 1, gap: 6 },
   zonePhoto: {

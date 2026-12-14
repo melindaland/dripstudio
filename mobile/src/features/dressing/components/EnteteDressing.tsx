@@ -104,6 +104,10 @@ export function EnteteDressing({
                 },
               ]}
             >
+              {/* Point lime : le filtre qui sert l ecoresponsabilite */}
+              {option.id === "oubliees" ? (
+                <View style={[styles.pointFiltre, { backgroundColor: couleurs.lime }]} />
+              ) : null}
               <Text
                 style={{
                   color: actif ? couleurs.fond : couleurs.texteSecondaire,
