@@ -2,7 +2,7 @@
 
 import { isAxiosError } from "axios";
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BlocConseil } from "@/components/ui/BlocConseil";
@@ -101,34 +101,36 @@ export default function DetailTenueScreen() {
       <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeBas }]}>
         <ApercuTenue tenue={tenue} />
 
-        {ligneResume ? (
-          <Text
-            style={{
-              color: couleurs.texteSecondaire,
-              fontFamily: familles.corps,
-            }}
-          >
-            {ligneResume}
-          </Text>
-        ) : null}
+        <View style={styles.corps}>
+          {ligneResume ? (
+            <Text
+              style={{
+                color: couleurs.texteSecondaire,
+                fontFamily: familles.corps,
+              }}
+            >
+              {ligneResume}
+            </Text>
+          ) : null}
 
-        <BlocConseil texte={conseil(tenue)} />
+          <BlocConseil texte={conseil(tenue)} />
 
-        <Bouton
-          libelle="La porter aujourd’hui"
-          pleineLargeur
-          chargement={porterMutation.isPending}
-          onPress={() => porterMutation.mutate()}
-        />
+          <Bouton
+            libelle="La porter aujourd’hui"
+            pleineLargeur
+            chargement={porterMutation.isPending}
+            onPress={() => porterMutation.mutate()}
+          />
 
-        {/* Le favori se bascule avec le coeur de l en-tete, pas avec un bouton */}
-        <Bouton
-          libelle="Supprimer cette tenue"
-          variante="destructif"
-          pleineLargeur
-          chargement={suppressionMutation.isPending}
-          onPress={() => demanderSuppression(tenue.nom || "Tenue enregistrée")}
-        />
+          {/* Le favori se bascule avec le coeur de l en-tete, pas avec un bouton */}
+          <Bouton
+            libelle="Supprimer cette tenue"
+            variante="destructif"
+            pleineLargeur
+            chargement={suppressionMutation.isPending}
+            onPress={() => demanderSuppression(tenue.nom || "Tenue enregistrée")}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

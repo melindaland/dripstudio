@@ -33,10 +33,6 @@ export function PropositionGeneree({
   return (
     <View style={styles.contenu}>
       <View style={[styles.zoneLook, { backgroundColor: couleurs.sauge }]}>
-        <Text style={{ color: couleurs.texte, fontFamily: familles.titre, fontSize: 18 }}>
-          Votre tenue du jour
-        </Text>
-
         <View style={styles.pastilles}>
           <Text style={[styles.pastille, { backgroundColor: couleurs.surface, color: couleurs.texte, fontFamily: familles.corpsGras }]}>
             {Math.round(proposition.contexte.temperature)}°

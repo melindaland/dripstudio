@@ -46,7 +46,6 @@ export function CarteTenue({ tenue, variante = "grille" }: Props) {
       accessibilityLabel={`Voir le détail de ${titre}`}
       style={({ pressed }) => [
         enGrille ? styles.carteGrille : styles.carteVignette,
-        enGrille && { backgroundColor: couleurs.surface },
         pressed && styles.pressee,
       ]}
     >
@@ -56,19 +55,7 @@ export function CarteTenue({ tenue, variante = "grille" }: Props) {
           { backgroundColor: couleurs.sauge },
         ]}
       >
-        {}
         <MiseAPlatTenue pieces={tenue.pieces} hauteur="100%" />
-
-        {}
-        {enGrille && tenue.est_favori ? (
-          <HeartSolid
-            width={18}
-            height={18}
-            color={couleurs.lime}
-            strokeWidth={1.8}
-            style={styles.coeur}
-          />
-        ) : null}
       </View>
 
       <Text
@@ -93,7 +80,7 @@ export function CarteTenue({ tenue, variante = "grille" }: Props) {
             : ""}
         </Text>
 
-        {!enGrille && tenue.est_favori ? (
+        {tenue.est_favori ? (
           <HeartSolid
             width={13}
             height={13}
@@ -107,11 +94,11 @@ export function CarteTenue({ tenue, variante = "grille" }: Props) {
 }
 
 const styles = StyleSheet.create({
-  carteGrille: { flex: 1, borderRadius: 18, padding: 9, gap: 6 },
+  carteGrille: { flex: 1, gap: 6 },
   carteVignette: { width: 140, gap: 6 },
   photoGrille: {
-    aspectRatio: 0.82,
-    borderRadius: 14,
+    aspectRatio: 0.78,
+    borderRadius: 18,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -124,7 +111,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  coeur: { position: "absolute", top: 8, right: 10 },
   ligneInfos: { flexDirection: "row", alignItems: "center", gap: 4 },
   pressee: { opacity: 0.78 },
 });
