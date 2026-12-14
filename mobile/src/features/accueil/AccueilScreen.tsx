@@ -13,7 +13,7 @@ import { styles } from "./styles/accueil.styles";
 
 export default function Accueil() {
   const { couleurs } = useTheme();
-  const { profil, meteoQuery, oublieesQuery, generation, enregistrement } =
+  const { profil, meteoQuery, oublieesQuery, lookQuery, erreurLook } =
     useAccueil();
 
   const date = new Date()
@@ -25,7 +25,6 @@ export default function Accueil() {
     .toUpperCase();
 
   const meteo = meteoQuery.data;
-  const proposition = generation.data;
 
   return (
     <SafeAreaView
@@ -46,17 +45,9 @@ export default function Accueil() {
 
         <View style={styles.corps}>
           <LookDuJour
-            proposition={proposition}
-            meteoDisponible={Boolean(meteo)}
-            generationEnCours={generation.isPending}
-            enregistrementEnCours={enregistrement.isPending}
-            dejaEnregistre={enregistrement.isSuccess}
-            onGenerer={() => generation.mutate()}
-            onRegenerer={() => {
-              enregistrement.reset();
-              generation.mutate();
-            }}
-            onEnregistrer={(look) => enregistrement.mutate(look)}
+            look={lookQuery.data}
+            erreur={erreurLook}
+            onReessayer={() => void lookQuery.refetch()}
           />
           <PiecesOubliees
             pieces={oublieesQuery.data ?? []}

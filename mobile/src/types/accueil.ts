@@ -32,3 +32,6 @@ export type Proposition = {
     description: string;
   };
 };
+
+/** La tenue du jour, gardee sur le telephone jusqu a minuit */
+export type LookDuJour = Proposition & { enregistre: boolean };

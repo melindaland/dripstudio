@@ -89,6 +89,7 @@ function NavigationProtegee() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="connexion" />
       <Stack.Screen name="inscription" />
+      <Stack.Screen name="look-du-jour" />
       <Stack.Screen name="tenue/[id]" />
       <Stack.Screen name="vetement/[id]" />
       <Stack.Screen name="generation/[vetementId]" />

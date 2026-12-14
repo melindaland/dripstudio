@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Location from "expo-location";
+import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
 
+import { useAuth } from "../../auth/AuthProvider";
 import { api } from "@/services/api";
-import type { Meteo, Proposition, Vetement } from "@/types/accueil";
+import type { LookDuJour, Meteo, Proposition, Vetement } from "@/types/accueil";
 import type { Profil } from "@/types/profil";
 
 function messageErreur(erreur: unknown, secours: string): string {
@@ -11,8 +13,56 @@ function messageErreur(erreur: unknown, secours: string): string {
   return reponse.response?.data?.message ?? secours;
 }
 
+/**
+ * Le look du jour est garde sur le telephone, une fois par jour
+ *
+ * Seulement les identifiants : SecureStore n'aime pas les longues
+ * valeurs, et les photos se relisent depuis l'API
+ */
+type LookMemorise = {
+  date: string;
+  ids: number[];
+  contexte: Proposition["contexte"];
+  enregistre: boolean;
+};
+
+function aujourdhui(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+async function memoriser(cle: string, look: LookDuJour) {
+  const valeur: LookMemorise = {
+    date: aujourdhui(),
+    ids: look.pieces.map((piece) => piece.id),
+    contexte: look.contexte,
+    enregistre: look.enregistre,
+  };
+  await SecureStore.setItemAsync(cle, JSON.stringify(valeur)).catch(() => undefined);
+}
+
+/** Relit le look de ce jour, si ses pieces sont toujours au dressing */
+async function relire(cle: string): Promise<LookDuJour | null> {
+  const brut = await SecureStore.getItemAsync(cle).catch(() => null);
+  if (!brut) return null;
+
+  const memorise = JSON.parse(brut) as LookMemorise;
+  if (memorise.date !== aujourdhui()) return null;
+
+  const dressing = (await api.get('/vetements')).data.data as Vetement[];
+  const pieces = memorise.ids
+    .map((id) => dressing.find((vetement) => vetement.id === id))
+    .filter((piece): piece is Vetement => piece !== undefined);
+
+  // Une piece retiree depuis le matin : on recompose
+  if (pieces.length !== memorise.ids.length) return null;
+
+  return { pieces, contexte: memorise.contexte, enregistre: memorise.enregistre };
+}
+
 export function useAccueil() {
   const queryClient = useQueryClient();
+  const { utilisateur } = useAuth();
 
   const profilQuery = useQuery({
     queryKey: ['profil'],
@@ -96,37 +146,67 @@ export function useAccueil() {
       })).data.data as Vetement[],
   });
 
-  const generation = useMutation({
-    mutationFn: async () => {
-      const meteo = meteoQuery.data;
-      const coordonnees = meteo?.latitude != null && meteo.longitude != null
-        ? { latitude: meteo.latitude, longitude: meteo.longitude }
-        : {};
+  const meteo = meteoQuery.data;
 
-      const reponse = await api.post('/tenues/generer', coordonnees);
-      return reponse.data.data as Proposition;
+  /** Genere une tenue pour la meteo du jour */
+  async function generer(): Promise<LookDuJour> {
+    // Sans coordonnees, l'API reprend la derniere position du profil
+    const coordonnees = meteo?.latitude != null && meteo.longitude != null
+      ? { latitude: meteo.latitude, longitude: meteo.longitude }
+      : {};
+
+    const reponse = await api.post('/tenues/generer', coordonnees);
+    return { ...(reponse.data.data as Proposition), enregistre: false };
+  }
+
+  // le look change tout seul pr jour
+  const cleLook = ['look-du-jour', utilisateur?.id, aujourdhui()];
+  const cleStockage = `dripstudio.look.${utilisateur?.id}`;
+
+  const lookQuery = useQuery({
+    queryKey: cleLook,
+    // Attend la meteo, pour generer avec la position du jour
+    enabled: utilisateur !== null && (meteo !== undefined || meteoQuery.isError),
+    staleTime: Infinity,
+    // pas assez de vetements
+    retry: false,
+    queryFn: async () => {
+      const memorise = await relire(cleStockage).catch(() => null);
+      if (memorise) return memorise;
+
+      const look = await generer();
+      await memoriser(cleStockage, look);
+      return look;
+    },
+  });
+
+  const regeneration = useMutation({
+    mutationFn: generer,
+    onSuccess: async (look) => {
+      queryClient.setQueryData(cleLook, look);
+      await memoriser(cleStockage, look);
     },
     onError: (erreur) => {
       Alert.alert(
-        'Impossible de générer un look',
+        'Impossible de proposer un autre look',
         messageErreur(erreur, 'Vérifiez votre connexion et votre dressing.'),
       );
     },
   });
 
   const enregistrement = useMutation({
-    mutationFn: async (proposition: Proposition) => {
-      const reponse = await api.post('/tenues', {
-        vetement_ids: proposition.pieces.map((piece) => piece.id),
-        temperature: proposition.contexte.temperature,
-        description_meteo: proposition.contexte.description,
+    mutationFn: async (look: LookDuJour) => {
+      await api.post('/tenues', {
+        vetement_ids: look.pieces.map((piece) => piece.id),
+        temperature: look.contexte.temperature,
+        description_meteo: look.contexte.description,
       });
-
-      return reponse.data.data;
+      return { ...look, enregistre: true };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tenues'] });
-      Alert.alert('Look enregistré', 'Vous le retrouverez dans vos favoris.');
+    onSuccess: async (look) => {
+      queryClient.setQueryData(cleLook, look);
+      void queryClient.invalidateQueries({ queryKey: ['tenues'] });
+      await memoriser(cleStockage, look);
     },
     onError: (erreur) => {
       Alert.alert(
@@ -140,7 +220,11 @@ export function useAccueil() {
     profil,
     meteoQuery,
     oublieesQuery,
-    generation,
+    lookQuery,
+    erreurLook: lookQuery.isError
+      ? messageErreur(lookQuery.error, 'Impossible de composer un look pour le moment.')
+      : null,
+    regeneration,
     enregistrement,
   };
 }
