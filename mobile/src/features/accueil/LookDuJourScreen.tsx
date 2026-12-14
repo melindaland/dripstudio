@@ -15,7 +15,7 @@ import { Bouton } from "@/components/ui/Bouton";
 import { Pastille } from "@/components/ui/Pastille";
 import { useAccueil } from "@/features/accueil/hooks/useAccueil";
 import type { LookDuJour } from "@/types/accueil";
-import { useCompact, useMargeBas } from "@/theme/useCompact";
+import { useMargeBas } from "@/theme/useCompact";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "./styles/accueil.styles";
 
@@ -60,7 +60,6 @@ function conseil(look: LookDuJour): { accroche: string; texte: string } {
 export default function LookDuJourScreen() {
   const { couleurs, familles } = useTheme();
   const margeBas = useMargeBas();
-  const compact = useCompact();
   // Les requetes de l'accueil sont deja en cache
   const { lookQuery, erreurLook, regeneration, enregistrement, port } = useAccueil();
   const look = lookQuery.data;
@@ -134,22 +133,19 @@ export default function LookDuJourScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.contenuEcranLook, { paddingBottom: margeBas }]}>
-          <View style={styles.pastillesLook}>
+          {/* Meme carte que la fiche d une tenue : meteo et collage ensemble */}
+          <View style={[styles.carteEcranLook, { backgroundColor: couleurs.sauge }]}>
+            <View style={styles.pastillesLook}>
             <Pastille
               petite
               libelle={`${Math.round(look.contexte.temperature)}°`}
             />
             <Pastille petite libelle={look.contexte.description} />
-          </View>
+            </View>
 
-          <View
-            style={[
-              styles.grandCollageLook,
-              { backgroundColor: couleurs.surface2 },
-              compact && { height: 320 },
-            ]}
-          >
-            <MiseAPlatTenue pieces={look.pieces} hauteur="100%" />
+            <View style={styles.grandCollageLook}>
+              <MiseAPlatTenue pieces={look.pieces} hauteur="100%" />
+            </View>
           </View>
 
           <BlocConseil {...conseil(look)} />

@@ -82,7 +82,9 @@ export const styles = StyleSheet.create({
   titreEcranLook: { flex: 1, textAlign: "center", fontSize: 20 },
   contenuEcranLook: { padding: 20, paddingBottom: 40, gap: 16 },
   pastillesLook: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  grandCollageLook: { height: 420, borderRadius: 24, overflow: "hidden" },
+  carteEcranLook: { borderRadius: 24, padding: 16, gap: 12 },
+  // Carre, comme le collage de la fiche d une tenue
+  grandCollageLook: { width: "100%", maxWidth: 320, aspectRatio: 1, alignSelf: "center" },
   actionsEcranLook: { flexDirection: "row", gap: 10 },
   centreLook: {
     flex: 1,
