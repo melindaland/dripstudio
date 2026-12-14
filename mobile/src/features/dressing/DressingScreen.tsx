@@ -67,7 +67,9 @@ export default function DressingScreen() {
             onChangeRecherche={setRecherche}
           />
         }
-        ListEmptyComponent={<EtatDressing mode="vide" recherche={recherche} />}
+        ListEmptyComponent={
+          <EtatDressing mode="vide" recherche={recherche} filtre={filtre} />
+        }
         renderItem={({ item }) => <CarteVetement vetement={item} />}
       />
     </SafeAreaView>

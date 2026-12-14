@@ -67,7 +67,8 @@ class VetementController extends Controller
             )
             ->when(
                 $filtres['oubliees'] ?? false,
-                fn($query) => $query->oubliesDabord(),
+                // Filtrer puis trier : oubliesDabord ne fait que trier
+                fn($query) => $query->oubliees()->oubliesDabord(),
                 fn($query) => $query->latest()
             )
             ->when(

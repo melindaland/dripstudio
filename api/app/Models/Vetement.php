@@ -25,6 +25,14 @@ class Vetement extends Model
 
     protected $table = 'vetements';
 
+    /**
+     * Nombre de mois sans etre portee au-dela duquel une piece est oubliee
+     *
+     * Une seule valeur, partagee par le filtre du dressing et par le bloc
+     * Pieces oubliees de l accueil : les deux doivent dire la meme chose
+     */
+    public const MOIS_AVANT_OUBLI = 2;
+
     protected $fillable = [
         'user_id',
         'categorie_id',
@@ -103,6 +111,26 @@ class Vetement extends Model
         return $query->orderByRaw('derniere_fois_porte IS NULL DESC')
                      ->orderBy('derniere_fois_porte', 'asc')
                      ->orderBy('nb_ports', 'asc');
+    }
+
+    /**
+     * Pieces oubliees : jamais portees, ou plus portees depuis des mois
+     *
+     * A ne pas confondre avec oubliesDabord, qui ne fait que trier.
+     * Celui-ci ecarte vraiment les pieces portees recemment
+     *
+     * Les conditions sont groupees dans une fermeture : sans cela, le
+     * orWhere annulerait un filtre d emplacement pose avant lui
+     */
+    public function scopeOubliees(Builder $query, ?int $mois = null): Builder
+    {
+        $seuil = now()->subMonths($mois ?? self::MOIS_AVANT_OUBLI)->toDateString();
+
+        return $query->where(function (Builder $requete) use ($seuil) {
+            // Jamais portee, ou portee sans date connue
+            $requete->whereNull('derniere_fois_porte')
+                    ->orWhere('derniere_fois_porte', '<', $seuil);
+        });
     }
 
     /**

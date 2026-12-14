@@ -137,7 +137,7 @@ export function PiecesOubliees({ pieces, chargement, erreur, onReessayer }: Prop
             { color: couleurs.texteSecondaire },
           ]}
         >
-          Ajoutez des vêtements pour commencer votre dressing.
+          Toutes vos pièces ont été portées récemment.
         </Text>
       )}
     </View>

@@ -6,15 +6,61 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EcranErreur } from "@/components/feedback/EcranErreur";
 import { Bouton } from "@/components/ui/Bouton";
 import { useTheme } from "@/theme/useTheme";
+import type { Filtre } from "@/types/dressing";
 import { styles } from "../styles/dressing.styles";
 
 type Props = {
   mode: "chargement" | "erreur" | "vide";
   recherche?: string;
+  filtre?: Filtre;
   onReessayer?: () => void;
 };
 
-export function EtatDressing({ mode, recherche = "", onReessayer }: Props) {
+/**
+ * Trois raisons differentes de ne rien afficher, trois messages
+ *
+ * Proposer d ajouter une premiere piece alors que le dressing est plein
+ * mais qu aucune piece ne passe le filtre serait trompeur
+ */
+function messageVide(recherche: string, filtre: Filtre) {
+  if (recherche) {
+    return {
+      titre: "Aucun résultat",
+      texte: "Essayez un autre nom ou une autre catégorie.",
+      proposerAjout: false,
+    };
+  }
+
+  if (filtre === "oubliees") {
+    return {
+      titre: "Aucune pièce oubliée",
+      texte: "Toutes vos pièces ont été portées récemment.",
+      proposerAjout: false,
+    };
+  }
+
+  if (filtre !== "tous") {
+    return {
+      titre: "Aucune pièce ici",
+      texte: "Aucune pièce de votre dressing ne correspond à ce filtre.",
+      proposerAjout: false,
+    };
+  }
+
+  return {
+    titre: "Votre dressing est vide",
+    texte:
+      "Photographiez une première pièce. À partir de trois pièces, je peux déjà vous composer une tenue.",
+    proposerAjout: true,
+  };
+}
+
+export function EtatDressing({
+  mode,
+  recherche = "",
+  filtre = "tous",
+  onReessayer,
+}: Props) {
   const { couleurs, familles } = useTheme();
 
   if (mode === "erreur") {
@@ -35,6 +81,8 @@ export function EtatDressing({ mode, recherche = "", onReessayer }: Props) {
   }
 
   if (mode === "vide") {
+    const message = messageVide(recherche, filtre);
+
     return (
       <View style={styles.vide}>
         <Text
@@ -43,7 +91,7 @@ export function EtatDressing({ mode, recherche = "", onReessayer }: Props) {
             { color: couleurs.texte, fontFamily: familles.titre },
           ]}
         >
-          {recherche ? "Aucun résultat" : "Votre dressing est vide"}
+          {message.titre}
         </Text>
 
         <Text
@@ -52,12 +100,10 @@ export function EtatDressing({ mode, recherche = "", onReessayer }: Props) {
             { color: couleurs.texteSecondaire, fontFamily: familles.corps },
           ]}
         >
-          {recherche
-            ? "Essayez un autre nom ou une autre catégorie."
-            : "Photographiez une première pièce. À partir de trois pièces, je peux déjà vous composer une tenue."}
+          {message.texte}
         </Text>
 
-        {!recherche ? (
+        {message.proposerAjout ? (
           <Bouton
             libelle="Ajouter ma première pièce"
             onPress={() => router.navigate("/ajouter")}
