@@ -15,22 +15,27 @@
 -- COMMENT LANCER CE SCRIPT
 --
 --
--- Creer un compte MySQL exige le droit CREATE USER : c est la seule et
--- unique fois ou le compte root sert
+-- Creer un compte MySQL exige le droit CREATE USER. Ce script se lance
+-- donc une fois avec le compte d administration de votre installation
+-- MySQL, celui qui a ce droit. Aucun nom de compte n est ecrit ici : il
+-- arrive dans une variable du terminal, au meme titre que les mots de
+-- passe. Les comptes crees ci-dessous, eux, n auront jamais ce droit
 --
 -- Les mots de passe sont deja dans api/.env, qui n est pas versionne :
 -- la commande les y relit, ils ne transitent donc ni par l historique du
 -- terminal ni par un copier-coller
 --
--- Depuis api/ (adaptez le sous-dossier mysql* au votre, visible avec
--- ls /Applications/MAMP/Library/bin/) :
+-- Depuis api/, en adaptant les deux premieres lignes :
+--   - le sous-dossier mysql*, que ls /Applications/MAMP/Library/bin/ affiche
+--   - le compte d administration de votre MySQL
 --
 --   MYSQL=/Applications/MAMP/Library/bin/mysql80/bin/mysql
+--   COMPTE_ADMIN=votre_compte_admin_mysql
 --   ADMIN=$(grep '^DB_ADMIN_PASSWORD=' .env | cut -d= -f2-)
 --   WEB=$(grep '^DB_PASSWORD=' .env | cut -d= -f2-)
 --   { echo "SET @mdp_admin='$ADMIN'; SET @mdp_web='$WEB';"; \
 --     cat database/sql/comptes.sql; } \
---   | "$MYSQL" --host=127.0.0.1 --port=8889 -u root -p
+--   | "$MYSQL" --host=127.0.0.1 --port=8889 -u "$COMPTE_ADMIN" -p
 --
 -- Pour relire un mot de passe plus tard : grep DB_ .env
 --
@@ -39,6 +44,9 @@
 --
 -- En cas d erreur, le client MySQL s arrete a la premiere ligne fautive
 -- (ne lancez pas ce script avec --force, qui enjamberait les erreurs)
+--
+-- Compatible MySQL 5.7 comme 8 : CREATE USER IF NOT EXISTS, ALTER USER,
+-- PREPARE et la forme globale de REVOKE existent dans les deux
 
 
 -- Controle des variables, avant de toucher a quoi que ce soit
