@@ -9,12 +9,14 @@ import { Bouton } from "@/components/ui/Bouton";
 import { InformationsDetailVetement } from "@/features/dressing/components/InformationsDetailVetement";
 import { PhotoDetailVetement } from "@/features/dressing/components/PhotoDetailVetement";
 import { useDetailVetement } from "@/features/dressing/hooks/useDetailVetement";
+import { useMargeBas } from "@/theme/useCompact";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "./styles/detail-vetement.styles";
 
 export default function DetailVetementScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { couleurs, familles } = useTheme();
+  const margeBas = useMargeBas();
   const { vetementQuery, retraitMutation, demanderRetrait } =
     useDetailVetement(id);
 
@@ -94,7 +96,7 @@ export default function DetailVetementScreen() {
       style={[styles.ecran, { backgroundColor: couleurs.fond }]}
       edges={["top"]}
     >
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
         <PhotoDetailVetement vetement={vetement} />
         <InformationsDetailVetement vetement={vetement} />
 

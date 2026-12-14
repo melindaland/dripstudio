@@ -38,12 +38,6 @@ export function ApercuTenue({ tenue }: Props) {
         <MiseAPlatTenue pieces={tenue.pieces} hauteur="100%" />
       </View>
 
-      {/* Les noms des pieces, sous le collage */}
-      <View style={styles.pastilles}>
-        {tenue.pieces.map((piece) => (
-          <Pastille key={piece.id} petite libelle={piece.nom} />
-        ))}
-      </View>
     </View>
   );
 }

@@ -15,7 +15,7 @@ import { Bouton } from "@/components/ui/Bouton";
 import { Pastille } from "@/components/ui/Pastille";
 import { useAccueil } from "@/features/accueil/hooks/useAccueil";
 import type { LookDuJour } from "@/types/accueil";
-import { useCompact } from "@/theme/useCompact";
+import { useCompact, useMargeBas } from "@/theme/useCompact";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "./styles/accueil.styles";
 
@@ -59,6 +59,7 @@ function conseil(look: LookDuJour): { accroche: string; texte: string } {
 
 export default function LookDuJourScreen() {
   const { couleurs, familles } = useTheme();
+  const margeBas = useMargeBas();
   const compact = useCompact();
   // Les requetes de l'accueil sont deja en cache
   const { lookQuery, erreurLook, regeneration, enregistrement } = useAccueil();
@@ -132,7 +133,7 @@ export default function LookDuJourScreen() {
           )}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.contenuEcranLook}>
+        <ScrollView contentContainerStyle={[styles.contenuEcranLook, { paddingBottom: margeBas }]}>
           <View style={styles.pastillesLook}>
             <Pastille
               petite

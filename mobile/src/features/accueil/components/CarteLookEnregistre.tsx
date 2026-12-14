@@ -1,12 +1,11 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
+import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";
 import type { Tenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/looks-enregistres.styles";
-import { sourcePhoto } from "@/services/photo";
 
 type Props = { tenue: Tenue };
 
@@ -35,22 +34,8 @@ export function CarteLookEnregistre({ tenue }: Props) {
       <View
         style={[styles.photoZone, { backgroundColor: couleurs.sauge }]}
       >
-        {tenue.pieces[0]?.photo_url ? (
-          <Image
-            source={sourcePhoto(tenue.pieces[0].photo_url)}
-            contentFit="cover"
-            style={styles.photo}
-          />
-        ) : (
-          <Text
-            style={{
-              color: couleurs.texteSecondaire,
-              fontFamily: familles.corps,
-            }}
-          >
-            Aperçu
-          </Text>
-        )}
+        {/* Toute la tenue en collage, pas une seule piece */}
+        <MiseAPlatTenue pieces={tenue.pieces} hauteur="100%" />
       </View>
 
       <Text

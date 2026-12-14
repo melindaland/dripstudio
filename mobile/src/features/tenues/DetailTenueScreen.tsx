@@ -9,6 +9,7 @@ import { ApercuTenue } from "@/features/tenues/components/ApercuTenue";
 import { EnteteDetailTenue } from "@/features/tenues/components/EnteteDetailTenue";
 import { EtatDetailTenue } from "@/features/tenues/components/EtatDetailTenue";
 import { useDetailTenue } from "@/features/tenues/hooks/useDetailTenue";
+import { useMargeBas } from "@/theme/useCompact";
 import { useTheme } from "@/theme/useTheme";
 import type { Tenue } from "@/types/tenues";
 import { styles } from "./styles/detail-tenue.styles";
@@ -51,6 +52,7 @@ function conseil(tenue: Tenue): string {
 export default function DetailTenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { couleurs, familles } = useTheme();
+  const margeBas = useMargeBas();
   const { tenueQuery, favoriMutation, porterMutation } = useDetailTenue(id);
 
   if (tenueQuery.isLoading) {
@@ -89,7 +91,7 @@ export default function DetailTenueScreen() {
         onBasculerFavori={() => favoriMutation.mutate(tenue)}
       />
 
-      <ScrollView contentContainerStyle={styles.contenu}>
+      <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeBas }]}>
         <ApercuTenue tenue={tenue} />
 
         {ligneResume ? (

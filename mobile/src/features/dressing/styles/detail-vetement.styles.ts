@@ -31,7 +31,6 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  legendePhoto: { position: "absolute", bottom: 12, fontSize: 12 },
   contenu: { padding: 20, paddingBottom: 32, gap: 16 },
   titreLigne: {
     flexDirection: "row",

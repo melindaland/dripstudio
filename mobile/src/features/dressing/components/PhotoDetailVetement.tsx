@@ -53,12 +53,6 @@ export function PhotoDetailVetement({ vetement }: Props) {
       >
         <EditPencil width={20} height={20} color={couleurs.texte} strokeWidth={1.8} />
       </Pressable>
-
-      {vetement.photo_url ? (
-        <Text style={[styles.legendePhoto, { color: couleurs.surface }]}>
-          Photo du vêtement
-        </Text>
-      ) : null}
     </View>
   );
 }

@@ -7,12 +7,14 @@ import { MessageErreurCompacte } from "@/components/feedback/MessageErreurCompac
 
 import { PropositionGeneree } from "@/features/tenues/components/PropositionGeneree";
 import { useGenerationVetement } from "@/features/tenues/hooks/useGenerationVetement";
+import { useMargeBas } from "@/theme/useCompact";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "./styles/generation-vetement.styles";
 
 export default function GenerationVetementScreen() {
   const { vetementId } = useLocalSearchParams<{ vetementId: string }>();
   const { couleurs, familles } = useTheme();
+  const margeBas = useMargeBas();
   const {
     propositionQuery,
     enregistrerMutation,
@@ -45,7 +47,7 @@ export default function GenerationVetementScreen() {
         <View style={styles.espaceEntete} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.contenu}>
+      <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeBas }]}>
         {propositionQuery.isPending ? (
           <View style={[styles.zoneLook, { backgroundColor: couleurs.sauge }, styles.chargement]}>
             <ActivityIndicator size="large" color={couleurs.lien} />
