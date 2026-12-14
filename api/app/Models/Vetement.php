@@ -89,6 +89,11 @@ class Vetement extends Model
         return $query->where('impermeable', true);
     }
 
+    public function scopeCoupeVent(Builder $query): Builder
+    {
+        return $query->where('coupe_vent', true);
+    }
+
     /**
      * Cœur de la démarche éco-responsable : les pièces jamais portées
      * remontent en tête, puis les plus anciennement portées.

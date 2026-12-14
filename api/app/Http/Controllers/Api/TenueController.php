@@ -119,7 +119,10 @@ class TenueController extends Controller
 
         $pieces = $tenues->proposer(
             temperature: $releve['temperature'],
-            pluie: $releve['pluie'],
+            // Pluie maintenant, ou probable dans la journee : on part pour la journee
+            pluie: $releve['pluie'] || $releve['pluie_probabilite'] >= 50,
+            // Au-dela de 30 km/h, une piece coupe-vent passe en premier
+            vent: $releve['vent'] >= 30,
             vetementForce: $vetementForce,
         );
 

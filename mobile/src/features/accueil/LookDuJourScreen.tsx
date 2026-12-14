@@ -62,7 +62,7 @@ export default function LookDuJourScreen() {
   const margeBas = useMargeBas();
   const compact = useCompact();
   // Les requetes de l'accueil sont deja en cache
-  const { lookQuery, erreurLook, regeneration, enregistrement } = useAccueil();
+  const { lookQuery, erreurLook, regeneration, enregistrement, port } = useAccueil();
   const look = lookQuery.data;
 
   return (
@@ -153,6 +153,14 @@ export default function LookDuJourScreen() {
           </View>
 
           <BlocConseil {...conseil(look)} />
+
+          <Bouton
+            libelle={look.porte ? "Portée aujourd’hui" : "La porter aujourd’hui"}
+            pleineLargeur
+            desactive={look.porte}
+            chargement={port.isPending}
+            onPress={() => port.mutate(look)}
+          />
 
           <View style={styles.actionsEcranLook}>
             <View style={{ flex: 1 }}>

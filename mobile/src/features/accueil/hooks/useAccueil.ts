@@ -24,6 +24,8 @@ type LookMemorise = {
   ids: number[];
   contexte: Proposition["contexte"];
   enregistre: boolean;
+  tenueId?: number;
+  porte?: boolean;
 };
 
 function aujourdhui(): string {
@@ -37,6 +39,8 @@ async function memoriser(cle: string, look: LookDuJour) {
     ids: look.pieces.map((piece) => piece.id),
     contexte: look.contexte,
     enregistre: look.enregistre,
+    tenueId: look.tenueId,
+    porte: look.porte,
   };
   await SecureStore.setItemAsync(cle, JSON.stringify(valeur)).catch(() => undefined);
 }
@@ -57,7 +61,13 @@ async function relire(cle: string): Promise<LookDuJour | null> {
   // Une piece retiree depuis le matin : on recompose
   if (pieces.length !== memorise.ids.length) return null;
 
-  return { pieces, contexte: memorise.contexte, enregistre: memorise.enregistre };
+  return {
+    pieces,
+    contexte: memorise.contexte,
+    enregistre: memorise.enregistre,
+    tenueId: memorise.tenueId,
+    porte: memorise.porte,
+  };
 }
 
 export function useAccueil() {
@@ -194,14 +204,20 @@ export function useAccueil() {
     },
   });
 
+  /** Enregistre le look en base et renvoie l'identifiant de la tenue */
+  async function enregistrerTenue(look: LookDuJour): Promise<number> {
+    const reponse = await api.post('/tenues', {
+      vetement_ids: look.pieces.map((piece) => piece.id),
+      temperature: look.contexte.temperature,
+      description_meteo: look.contexte.description,
+    });
+    return reponse.data.data.id as number;
+  }
+
   const enregistrement = useMutation({
     mutationFn: async (look: LookDuJour) => {
-      await api.post('/tenues', {
-        vetement_ids: look.pieces.map((piece) => piece.id),
-        temperature: look.contexte.temperature,
-        description_meteo: look.contexte.description,
-      });
-      return { ...look, enregistre: true };
+      const tenueId = await enregistrerTenue(look);
+      return { ...look, enregistre: true, tenueId };
     },
     onSuccess: async (look) => {
       queryClient.setQueryData(cleLook, look);
@@ -211,6 +227,32 @@ export function useAccueil() {
     onError: (erreur) => {
       Alert.alert(
         'Enregistrement impossible',
+        messageErreur(erreur, 'Réessayez dans un instant.'),
+      );
+    },
+  });
+
+  /**
+   * Porter le look : seul un port fait disparaitre le badge Jamais portee
+   *
+   * Un port se note sur une tenue en base : on l'enregistre d'abord
+   * si ce n'est pas deja fait
+   */
+  const port = useMutation({
+    mutationFn: async (look: LookDuJour) => {
+      const tenueId = look.tenueId ?? (await enregistrerTenue(look));
+      await api.post(`/tenues/${tenueId}/porter`, {});
+      return { ...look, enregistre: true, tenueId, porte: true };
+    },
+    onSuccess: async (look) => {
+      queryClient.setQueryData(cleLook, look);
+      void queryClient.invalidateQueries({ queryKey: ['tenues'] });
+      void queryClient.invalidateQueries({ queryKey: ['vetements'] });
+      await memoriser(cleStockage, look);
+    },
+    onError: (erreur) => {
+      Alert.alert(
+        'Action impossible',
         messageErreur(erreur, 'Réessayez dans un instant.'),
       );
     },
@@ -226,5 +268,6 @@ export function useAccueil() {
       : null,
     regeneration,
     enregistrement,
+    port,
   };
 }

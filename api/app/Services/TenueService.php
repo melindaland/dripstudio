@@ -33,6 +33,7 @@ class TenueService
     public function proposer(
         float $temperature,
         bool $pluie = false,
+        bool $vent = false,
         ?Vetement $vetementForce = null,
     ): ?array {
         $obligatoires = Categorie::where('obligatoire', true)
@@ -87,6 +88,7 @@ class TenueService
                 'exterieur',
                 $temperature,
                 pluie: $pluie,
+                vent: $vent,
                 idsExclus: $idsDejaChoisis,
             );
 
@@ -130,13 +132,14 @@ class TenueService
     /**
      * Choisit une piece pour un emplacement donne
      *
-     * S il pleut, on cherche d abord une piece impermeable sans
-     * l exiger
+     * S il pleut, on cherche d abord une piece impermeable, et s il
+     * vente une piece coupe-vent, sans jamais les exiger
      */
     private function choisir(
         string $emplacement,
         float $temperature,
         bool $pluie = false,
+        bool $vent = false,
         array $idsExclus = [],
     ): ?Vetement {
         $base = fn() => Vetement::query()
@@ -150,6 +153,14 @@ class TenueService
 
             if ($impermeable !== null) {
                 return $impermeable;
+            }
+        }
+
+        if ($vent) {
+            $coupeVent = $this->parmiLesMoinsPortes($base()->coupeVent());
+
+            if ($coupeVent !== null) {
+                return $coupeVent;
             }
         }
 

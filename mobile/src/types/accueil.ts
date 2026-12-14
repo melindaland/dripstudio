@@ -34,4 +34,10 @@ export type Proposition = {
 };
 
 /** La tenue du jour, gardee sur le telephone jusqu a minuit */
-export type LookDuJour = Proposition & { enregistre: boolean };
+export type LookDuJour = Proposition & {
+  enregistre: boolean;
+  /** Identifiant de la tenue une fois enregistree */
+  tenueId?: number;
+  /** Vrai une fois la tenue portee aujourd'hui */
+  porte?: boolean;
+};

@@ -41,6 +41,7 @@ function conseil(vetement: Vetement): string {
 
 export function InformationsDetailVetement({ vetement }: Props) {
   const { couleurs, familles } = useTheme();
+  const couleur = vetement.couleur_hex ? nomCouleur(vetement.couleur_hex) : null;
   const derniereFois = vetement.usage.derniere_fois_porte
     ? new Date(vetement.usage.derniere_fois_porte).toLocaleDateString("fr-FR", {
         day: "numeric",
@@ -68,9 +69,7 @@ export function InformationsDetailVetement({ vetement }: Props) {
         {vetement.categorie ? (
           <Pastille libelle={vetement.categorie.nom} petite />
         ) : null}
-        {vetement.couleur_hex ? (
-          <Pastille libelle={nomCouleur(vetement.couleur_hex)} petite />
-        ) : null}
+        {couleur ? <Pastille libelle={couleur} petite /> : null}
         {vetement.motif ? <Pastille libelle={vetement.motif} petite /> : null}
         <Pastille
           libelle={`${vetement.temperatures.min} à ${vetement.temperatures.max}°`}

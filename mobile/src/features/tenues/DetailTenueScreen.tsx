@@ -25,10 +25,9 @@ function resume(tenue: Tenue): string | null {
     morceaux.push(`Enregistrée le ${date}`);
   }
 
-  if (tenue.nb_ports !== undefined) {
-    morceaux.push(
-      tenue.nb_ports === 0 ? "jamais portée" : `portée ${tenue.nb_ports} fois`,
-    );
+  // Rien quand la tenue n a jamais ete portee : l information est inutile
+  if (tenue.nb_ports) {
+    morceaux.push(`portée ${tenue.nb_ports} fois`);
   }
 
   return morceaux.length > 0 ? morceaux.join(" · ") : null;
