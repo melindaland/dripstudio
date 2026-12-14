@@ -16,6 +16,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Support\ReglesPhoto;
 
 
 /**
@@ -259,12 +260,7 @@ class VetementController extends Controller
         set_time_limit(60);
 
         $request->validate([
-            'photo' => [
-                'required',
-                'file',
-                'mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif',
-                'max:8192',
-            ],
+            'photo' => ReglesPhoto::pour('required'),
         ]);
 
         $photo = $request->file('photo');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Concerns\ReduitLesImages;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Log;
  */
 class DetourageService
 {
+    use ReduitLesImages;
+
     /**
      * Part des pixel de li'mage quu sont opaques : en dessous de 3% ou de dessus de 97% le detiurage est considéré comme abérant
      */
@@ -64,31 +67,12 @@ class DetourageService
             return null;
         }
 
-        $maximum = (int) config('services.detourage.largeur_max');
-        $plusGrandCote = max(imagesx($image), imagesy($image));
-        $aEnvoyer = $image;
-        $copie = null;
+        $binaire = $this->jpegReduit(
+            $image,
+            (int) config('services.detourage.largeur_max'),
+            90,
+        );
 
-        if ($plusGrandCote > $maximum) {
-            $reduction = $maximum / $plusGrandCote;
-            $copie = imagescale(
-                $image,
-                (int) round(imagesx($image) * $reduction),
-                (int) round(imagesy($image) * $reduction),
-            );
-
-            if ($copie !== false) {
-                $aEnvoyer = $copie;
-            }
-        }
-
-        ob_start();
-        imagejpeg($aEnvoyer, null, 90);
-        $binaire = (string) ob_get_clean();
-
-        if ($copie !== null && $copie !== false) {
-            imagedestroy($copie);
-        }
         imagedestroy($image);
 
         return $binaire;

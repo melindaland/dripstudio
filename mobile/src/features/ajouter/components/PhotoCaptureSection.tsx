@@ -1,24 +1,18 @@
-import { useMemo } from "react";
 import { router } from "expo-router";
 import { ArrowLeft, Camera, Check, MediaImage } from "iconoir-react-native";
 import { Image } from "expo-image";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
-import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
-import { useTheme } from "@/theme/useTheme";
+import { useStylesCapture } from "@/features/ajouter/hooks/useStylesCapture";
 import { useCompact } from "@/theme/useCompact";
 import { sourcePhoto } from "@/services/photo";
 
 type Props = { capture: CaptureVetementController };
 
 export function PhotoCaptureSection({ capture }: Props) {
-  const { couleurs, familles } = useTheme();
+  const { couleurs, familles, styles } = useStylesCapture();
   const compact = useCompact();
-  const styles = useMemo(
-    () => creerStylesCapture(couleurs, familles),
-    [couleurs, familles],
-  );
 
   const libelleDetection =
     capture.sourceScan === "ia"

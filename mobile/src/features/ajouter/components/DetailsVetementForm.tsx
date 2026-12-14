@@ -1,10 +1,8 @@
-import { useMemo } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { MOTIFS } from "@/constants/motifs";
 import type { FormulaireVetement } from "@/features/ajouter/types/formulaireVetement";
-import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
-import { useTheme } from "@/theme/useTheme";
+import { useStylesCapture } from "@/features/ajouter/hooks/useStylesCapture";
 
 type Couleur = { nom: string; hex: string };
 type Props = {
@@ -13,11 +11,7 @@ type Props = {
 };
 
 export function DetailsVetementForm({ capture, palette }: Props) {
-  const { couleurs, familles } = useTheme();
-  const styles = useMemo(
-    () => creerStylesCapture(couleurs, familles),
-    [couleurs, familles],
-  );
+  const { couleurs, familles, styles } = useStylesCapture();
 
   return (
     <>

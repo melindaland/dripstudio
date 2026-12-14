@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Categorie;
 use Illuminate\Http\UploadedFile;
+use App\Services\Concerns\ReduitLesImages;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\Log;
  */
 class ScanVetementService
 {
+    use ReduitLesImages;
+
     /** Délai accordé à chaque modèle, en secondes */
     private const DELAI = 12;
 
@@ -153,33 +156,7 @@ class ScanVetementService
      */
     private function imageReduite(\GdImage $image): string
     {
-        $plusGrandCote = max(imagesx($image), imagesy($image));
-        $aEnvoyer = $image;
-        $copie = null;
-
-        if ($plusGrandCote > 768) {
-            $reduction = 768 / $plusGrandCote;
-            $copie = imagescale(
-                $image,
-                (int) round(imagesx($image) * $reduction),
-                (int) round(imagesy($image) * $reduction),
-            );
-
-            if ($copie !== false) {
-                $aEnvoyer = $copie;
-            }
-        }
-
-        ob_start();
-        imagejpeg($aEnvoyer, null, 85);
-        $binaire = ob_get_clean();
-
-        // On ne détruit que notre copie, l'image d'origine sert encore
-        if ($copie !== null && $copie !== false) {
-            imagedestroy($copie);
-        }
-
-        return base64_encode($binaire);
+        return base64_encode($this->jpegReduit($image, 768, 85));
     }
 
     /**

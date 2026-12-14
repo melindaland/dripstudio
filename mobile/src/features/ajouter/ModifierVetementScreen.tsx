@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
@@ -8,18 +7,13 @@ import { DetailsVetementForm } from "@/features/ajouter/components/DetailsVeteme
 import { OptionsMeteoVetement } from "@/features/ajouter/components/OptionsMeteoVetement";
 import { PhotoEditionSection } from "@/features/ajouter/components/PhotoEditionSection";
 import { useModifierVetement } from "@/features/ajouter/hooks/useModifierVetement";
-import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
+import { useStylesCapture } from "@/features/ajouter/hooks/useStylesCapture";
 import { styles as editStyles } from "@/features/ajouter/styles/modifier-vetement.styles";
-import { useTheme } from "@/theme/useTheme";
 
 export default function ModifierVetementScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const edition = useModifierVetement(id);
-  const { couleurs, familles } = useTheme();
-  const styles = useMemo(
-    () => creerStylesCapture(couleurs, familles),
-    [couleurs, familles],
-  );
+  const { couleurs, familles, styles } = useStylesCapture();
 
   if (edition.vetementQuery.isError || edition.categoriesQuery.isError) {
     return (

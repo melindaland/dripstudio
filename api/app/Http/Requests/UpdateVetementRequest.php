@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Vetement;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\ReglesPhoto;
 
 class UpdateVetementRequest extends FormRequest
 {
@@ -23,12 +24,7 @@ class UpdateVetementRequest extends FormRequest
             'temp_max'      => ['sometimes', 'required', 'integer', 'between:-40,50'],
             'impermeable'   => ['sometimes', 'boolean'],
             'coupe_vent'    => ['sometimes', 'boolean'],
-            'photo'         => [
-                'sometimes',
-                'file',
-                'mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif',
-                'max:8192',
-            ],
+            'photo'         => ReglesPhoto::pour('sometimes'),
         ];
     }
 

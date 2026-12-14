@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -7,16 +6,11 @@ import { COULEURS } from "@/constants/couleurs-vetements";
 import { DetailsVetementForm } from "@/features/ajouter/components/DetailsVetementForm";
 import { PhotoCaptureSection } from "@/features/ajouter/components/PhotoCaptureSection";
 import { useCaptureVetement } from "@/features/ajouter/hooks/useCaptureVetement";
-import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
-import { useTheme } from "@/theme/useTheme";
+import { useStylesCapture } from "@/features/ajouter/hooks/useStylesCapture";
 
 export default function AjouterScreen() {
   const capture = useCaptureVetement();
-  const { couleurs, familles } = useTheme();
-  const styles = useMemo(
-    () => creerStylesCapture(couleurs, familles),
-    [couleurs, familles],
-  );
+  const { couleurs, familles, styles } = useStylesCapture();
 
   const couleurDetectee =
     capture.couleurHex &&

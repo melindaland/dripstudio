@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\ReglesPhoto;
 
 /**
  * Contrôle les données envoyées lors de l'ajout d'un vêtement.. Si un vêtement ne respecte pas une règle, on evoie une réponse 422 (liste des erreurs)
@@ -34,13 +35,7 @@ class StoreVetementRequest extends FormRequest
             'impermeable' => ['boolean'],
             'coupe_vent'  => ['boolean'],
 
-            // 'mimetypes' vérifie le type du fichier, pas son extension.
-            'photo' => [
-                'required',
-                'file',
-                'mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif',
-                'max:8192',
-            ],
+            'photo' => ReglesPhoto::pour('required'),
             /**
              * Jeton renvoyé par /vetements/analyser lors du detourage de la photo
              */

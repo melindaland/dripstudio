@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ResoutLaMeteo;
 use App\Http\Controllers\Controller;
-use App\Models\Profil;
 use App\Services\MeteoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * Météo du jour pour l'écran d'accueil
  */
 class MeteoController extends Controller
 {
+    use ResoutLaMeteo;
+
     /**
      * GET /api/meteo?latitude=47.63&longitude=6.86
      *
@@ -28,31 +29,10 @@ class MeteoController extends Controller
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
-        $profil = Profil::firstOrCreate(['user_id' => Auth::id()]);
+        $releve = $this->releveMeteo($donnees, $meteo, memoriserLaPosition: true);
 
-        $latitude  = $donnees['latitude']  ?? $profil->latitude;
-        $longitude = $donnees['longitude'] ?? $profil->longitude;
-
-        if ($latitude === null || $longitude === null) {
-            return response()->json([
-                'message' => 'Aucune position disponible',
-            ], 422);
-        }
-
-        // On mémorise la position pour les fois où le GPS sera muet
-        if (isset($donnees['latitude'], $donnees['longitude'])) {
-            $profil->update([
-                'latitude'  => $donnees['latitude'],
-                'longitude' => $donnees['longitude'],
-            ]);
-        }
-
-        $releve = $meteo->pour((float) $latitude, (float) $longitude);
-
-        if ($releve === null) {
-            return response()->json([
-                'message' => 'Service météo indisponible',
-            ], 503);
+        if ($releve instanceof JsonResponse) {
+            return $releve;
         }
 
         return response()->json(

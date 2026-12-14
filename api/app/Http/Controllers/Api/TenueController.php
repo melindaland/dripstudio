@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ResoutLaMeteo;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TenueResource;
 use App\Http\Resources\VetementResource;
-use App\Models\Profil;
 use App\Models\Tenue;
 use App\Models\Vetement;
 use App\Services\MeteoService;
@@ -22,6 +22,8 @@ use Illuminate\Validation\Rule;
  */
 class TenueController extends Controller
 {
+    use ResoutLaMeteo;
+
     /**
      * GET /api/tenues?favoris=1
      */
@@ -102,19 +104,10 @@ class TenueController extends Controller
             }
         }
 
-        // firstOrCreate : une nouvelle utilisatrice n a pas encore de profil
-        $profil = Profil::firstOrCreate(['user_id' => Auth::id()]);
-        $latitude  = $donnees['latitude']  ?? $profil->latitude;
-        $longitude = $donnees['longitude'] ?? $profil->longitude;
+        $releve = $this->releveMeteo($donnees, $meteo);
 
-        if ($latitude === null || $longitude === null) {
-            return response()->json(['message' => 'Aucune position disponible'], 422);
-        }
-
-        $releve = $meteo->pour((float) $latitude, (float) $longitude);
-
-        if ($releve === null) {
-            return response()->json(['message' => 'Service météo indisponible'], 503);
+        if ($releve instanceof JsonResponse) {
+            return $releve;
         }
 
         $pieces = $tenues->proposer(
