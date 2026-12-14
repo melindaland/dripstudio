@@ -47,7 +47,7 @@ export function PhotoCaptureSection({ capture }: Props) {
         ) : (
           <View style={styles.contenuPhoto}>
             <Text style={styles.instructionPhoto}>
-              Capturer ou choisir une photo.
+              {"Capturer ou choisir une photo\nde votre pièce sur fond uni."}
             </Text>
           </View>
         )}

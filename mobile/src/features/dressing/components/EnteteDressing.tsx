@@ -1,4 +1,4 @@
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import type { Filtre } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
@@ -17,6 +17,9 @@ const FILTRES: { id: Filtre; titre: string }[] = [
   { id: "tous", titre: "Tous" },
   { id: "haut", titre: "Hauts" },
   { id: "bas", titre: "Bas" },
+  { id: "pieds", titre: "Chaussures" },
+  { id: "exterieur", titre: "Extérieur" },
+  { id: "accessoire", titre: "Accessoires" },
   { id: "oubliees", titre: "Oubliées" },
 ];
 
@@ -77,7 +80,13 @@ export function EnteteDressing({
         returnKeyType="search"
       />
 
-      <View style={styles.filtres}>
+      {/* Les pastilles defilent : elles ne tiennent plus sur une ligne */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.defilementFiltres}
+        contentContainerStyle={styles.filtres}
+      >
         {FILTRES.map((option) => {
           const actif = filtre === option.id;
 
@@ -107,7 +116,7 @@ export function EnteteDressing({
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }

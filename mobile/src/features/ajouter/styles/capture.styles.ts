@@ -63,6 +63,7 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
     },
     contenuPhoto: {
       position: "absolute",
+      paddingHorizontal: 32,
       top: 100,
       right: 0,
       bottom: 70,
@@ -74,6 +75,8 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
       color: couleurs.texteSecondaire,
       fontFamily: familles.corps,
       fontSize: 13,
+      lineHeight: 19,
+      textAlign: "center",
     },
     actionsPhoto: {
       position: "absolute",

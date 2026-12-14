@@ -1,4 +1,11 @@
-export type Filtre = "tous" | "haut" | "bas" | "oubliees";
+export type Filtre =
+  | "tous"
+  | "haut"
+  | "bas"
+  | "pieds"
+  | "exterieur"
+  | "accessoire"
+  | "oubliees";
 
 export type Vetement = {
   id: number;

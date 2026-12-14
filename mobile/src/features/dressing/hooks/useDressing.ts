@@ -13,7 +13,7 @@ export function useDressing() {
     queryFn: async () => {
       const params: Record<string, string | number> = {};
 
-      if (filtre === 'haut' || filtre === 'bas') {
+      if (filtre !== 'tous' && filtre !== 'oubliees') {
         params.emplacement = filtre;
       } else if (filtre === 'oubliees') {
         params.oubliees = 1;

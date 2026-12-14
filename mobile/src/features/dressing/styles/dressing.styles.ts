@@ -38,7 +38,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 14,
   },
-  filtres: { flexDirection: "row", gap: 8 },
+  // Deborde jusqu aux bords de l ecran, la marge passe a l interieur
+  defilementFiltres: { marginHorizontal: -20 },
+  filtres: { flexDirection: "row", gap: 8, paddingHorizontal: 20 },
   filtre: {
     borderWidth: 1,
     borderRadius: 18,
