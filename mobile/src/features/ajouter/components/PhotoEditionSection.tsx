@@ -4,6 +4,7 @@ import { ArrowLeft, Camera, MediaImage, Shirt } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/useTheme";
+import { sourcePhoto } from "@/services/photo";
 import { useCompact } from "@/theme/useCompact";
 import { styles } from "../styles/modifier-vetement.styles";
 
@@ -26,7 +27,7 @@ export function PhotoEditionSection({
   return (
     <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }, compact && { height: 200 }]}>
       {photoUri ? (
-        <Image source={{ uri: photoUri }} contentFit="cover" style={styles.photo} />
+        <Image source={sourcePhoto(photoUri)} contentFit="cover" style={styles.photo} />
       ) : (
         <View style={styles.contenuPhoto}>
           <Shirt width={42} height={42} color={couleurs.lien} strokeWidth={1.8} />

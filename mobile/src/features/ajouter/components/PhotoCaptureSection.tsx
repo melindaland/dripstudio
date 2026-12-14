@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { router } from "expo-router";
 import { ArrowLeft, Camera, Check, MediaImage } from "iconoir-react-native";
-import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
 import { creerStylesCapture } from "@/features/ajouter/styles/capture.styles";
@@ -42,7 +43,7 @@ export function PhotoCaptureSection({ capture }: Props) {
              */
             source={sourcePhoto(capture.detourage?.url ?? capture.photoUri)}
             style={styles.photo}
-            resizeMode={capture.detourage?.url ? "contain" : "cover"}
+            contentFit={capture.detourage?.url ? "contain" : "cover"}
           />
         ) : (
           <View style={styles.contenuPhoto}>
