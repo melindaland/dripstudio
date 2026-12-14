@@ -29,6 +29,19 @@ class VetementController extends Controller
     /** Dossier des détourages rattachés à un vêtement */
     private const DOSSIER_DEFINITIF = 'detourees';
 
+    /**
+     * Nom de fichier lisible, du type jean-droit-8f3k2a.jpg
+     *
+     * Les six caracteres aleatoires evitent que deux pieces du meme nom
+     * s ecrasent, et gardent un nom impossible a deviner
+     */
+    private function nomFichier(string $nom, string $extension): string
+    {
+        $base = Str::slug($nom) ?: 'vetement';
+
+        return $base . '-' . Str::lower(Str::random(6)) . '.' . $extension;
+    }
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $filtres = $request->validate([
@@ -89,7 +102,11 @@ class VetementController extends Controller
 
         $donnees = $request->validated();
         $nouveauChemin = $request->hasFile('photo')
-            ? $request->file('photo')->store('vetements', 'local')
+            ? $request->file('photo')->storeAs(
+                'vetements',
+                $this->nomFichier($donnees['nom'] ?? $piece->nom, $request->file('photo')->extension()),
+                'local',
+            )
             : null;
 
         try {
@@ -168,10 +185,11 @@ class VetementController extends Controller
         $donnees = $request->validated();
 
         // La photo est enregistrée avant la transaction
-        $chemin = $request->file('photo')->store('vetements', 'local');
+        $photo = $request->file('photo');
+        $chemin = $photo->storeAs('vetements', $this->nomFichier($donnees['nom'], $photo->extension()), 'local');
 
         // Le détourage a été calculé pendant l'analyse
-        $cheminDetoure = $this->recupererDetourage($donnees['jeton_detourage'] ?? null);
+        $cheminDetoure = $this->recupererDetourage($donnees['jeton_detourage'] ?? null, $donnees['nom']);
 
         try {
             $vetement = DB::transaction(function () use ($donnees, $chemin, $cheminDetoure) {
@@ -302,7 +320,7 @@ class VetementController extends Controller
      * plus : l'enregistrement se poursuit alors avec la seule photo
      * d'origine, plutôt que d'échouer
      */
-    private function recupererDetourage(?string $jeton): ?string
+    private function recupererDetourage(?string $jeton, string $nom): ?string
     {
         if ($jeton === null) {
             return null;
@@ -314,7 +332,7 @@ class VetementController extends Controller
             return null;
         }
 
-        $definitif = self::DOSSIER_DEFINITIF . "/{$jeton}.png";
+        $definitif = self::DOSSIER_DEFINITIF . '/' . $this->nomFichier($nom, 'png');
         Storage::disk('local')->move($temporaire, $definitif);
 
         return $definitif;
