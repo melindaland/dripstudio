@@ -13,11 +13,12 @@ type Props = {
   vetement: Vetement;
 };
 
-function nomCouleur(hex: string): string {
+function nomCouleur(hex: string): string | null {
   const trouvee = COULEURS.find(
     (couleur) => couleur.hex.toLowerCase() === hex.toLowerCase(),
   );
-  return trouvee ? trouvee.nom : hex;
+  // Hors palette : pas de pastille plutot qu un code illisible
+  return trouvee ? trouvee.nom : null;
 }
 
 /** Phrase du bloc conseil, tiree de l historique de port */
