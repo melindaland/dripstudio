@@ -2,12 +2,9 @@ import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
   ecran: { flex: 1 },
-  // Plus de marge laterale ici, le bloc d'en tete doit toucher les deux bords
-  // La marge basse degage la barre d'onglets, qui n'a plus de filet pour l'annoncer
   contenu: { paddingBottom: 120 },
   corps: { paddingHorizontal: 20, paddingTop: 20, gap: 20 },
   entete: { gap: 6 },
-  // Les icones se posent sur la ligne de la date, le bonjour prend toute la largeur
   enteteLigne: {
     flexDirection: "row",
     alignItems: "center",
@@ -62,13 +59,13 @@ export const styles = StyleSheet.create({
   },
   contenuLook: { flex: 1, gap: 14 },
   descriptionLook: { fontSize: 15, lineHeight: 22 },
-  apercuVide: {
+  // Le cadre n'apparait qu'une fois la tenue generee, jamais vide
+  // overflow cache les pieces inclinees qui depassent des coins arrondis
+  apercuTenue: {
     width: 112,
     height: 176,
     borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    paddingBottom: 12,
+    overflow: "hidden",
   },
   texteApercu: { fontSize: 12 },
   boutonLook: {
@@ -89,9 +86,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   texteBoutonSecondaire: { fontSize: 13, fontWeight: "600" },
-  apercuPieces: { flexDirection: "row", gap: 8 },
-  apercuPiece: { width: 56, height: 64, borderRadius: 12, overflow: "hidden" },
-  imageApercu: { width: "100%", height: "100%" },
   listeOubliees: { flexDirection: "row", gap: 12, paddingRight: 20 },
   cartePiece: { width: 120, gap: 6 },
   photoPiece: {

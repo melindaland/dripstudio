@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,6 +19,15 @@ export default function DressingScreen() {
     vetementsQuery,
     vetementsFiltres,
   } = useDressing();
+
+  /**
+   * Compte pris sur la liste affichee, pour que les deux nombres du sous titre
+   * parlent du meme ensemble
+   */
+  const nombreJamaisPortees = useMemo(
+    () => vetementsFiltres.filter((piece) => piece.usage.jamais_porte).length,
+    [vetementsFiltres],
+  );
 
   if (vetementsQuery.isLoading) {
     return <EtatDressing mode="chargement" />;
@@ -51,14 +61,13 @@ export default function DressingScreen() {
           <EnteteDressing
             filtre={filtre}
             nombrePieces={vetementsFiltres.length}
+            nombreJamaisPortees={nombreJamaisPortees}
             recherche={recherche}
             onChangeFiltre={setFiltre}
             onChangeRecherche={setRecherche}
           />
         }
-        ListEmptyComponent={
-          <EtatDressing mode="vide" recherche={recherche} />
-        }
+        ListEmptyComponent={<EtatDressing mode="vide" recherche={recherche} />}
         renderItem={({ item }) => <CarteVetement vetement={item} />}
       />
     </SafeAreaView>

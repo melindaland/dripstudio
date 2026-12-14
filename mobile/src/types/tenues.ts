@@ -4,7 +4,7 @@ export type PieceTenue = {
   id: number;
   nom: string;
   photo_url: string | null;
-  categorie?: { nom: string } | null;
+  categorie?: { nom: string; emplacement?: string } | null;
 };
 
 export type Tenue = {

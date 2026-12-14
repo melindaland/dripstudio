@@ -1,4 +1,3 @@
-import { WarningCircle } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -29,9 +28,6 @@ export function EcranErreur({
   return (
     <SafeAreaView style={styles.ecran} edges={["top", "bottom"]}>
       <View style={styles.contenu}>
-        <View style={[styles.iconeFond, { backgroundColor: couleurs.surface2 }]}>
-          <WarningCircle width={36} height={36} color={couleurs.lien} strokeWidth={1.8} />
-        </View>
         <Text style={styles.titre}>{titre}</Text>
         <Text style={styles.description}>{description}</Text>
         <Pressable

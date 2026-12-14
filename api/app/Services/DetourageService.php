@@ -36,7 +36,13 @@ class DetourageService
             return null;
         }
 
-        return $this->estPlausible($png) ? $png : null;
+        if (!$this->estPlausible($png)) {
+            return null;
+        }
+
+        // Si le recadrage echoue, on garde l image entiere plutot
+        // que de perdre un detourage par ailleurs correct
+        return $this->recadrer($png) ?? $png;
     }
 
     // ══════════════════ 1. Préparer l'image ══════════════════
@@ -120,6 +126,48 @@ class DetourageService
             ]);
             return null;
         }
+    }
+
+    // ══════════════════ 3. Recadrer ══════════════════
+
+    /**
+     * Supprime la marge transparente autour du vetement
+     *
+     * rembg renvoie une image au cadrage de la photo d origine : un
+     * pull photographie de loin garde une large bordure vide. Deux
+     * pieces cadrees differemment paraitraient alors de tailles tres
+     * differentes une fois posees cote a cote dans une tenue
+     *
+     * imagecropauto fait ce travail nativement, donc bien plus vite
+     * qu un parcours de pixels en PHP
+     */
+    private function recadrer(string $png): ?string
+    {
+        $image = @imagecreatefromstring($png);
+
+        if ($image === false) {
+            return null;
+        }
+
+        $recadree = @imagecropauto($image, IMG_CROP_TRANSPARENT);
+        imagedestroy($image);
+
+        if ($recadree === false) {
+            Log::warning('Detourage : recadrage impossible, image entiere conservee');
+            return null;
+        }
+
+        // Sans ces deux lignes, imagepng aplatit la transparence
+        imagealphablending($recadree, false);
+        imagesavealpha($recadree, true);
+
+        ob_start();
+        imagepng($recadree, null, 6);
+        $binaire = (string) ob_get_clean();
+
+        imagedestroy($recadree);
+
+        return $binaire;
     }
 
     // ══════════════════ 3. Vérifier le résultat ══════════════════

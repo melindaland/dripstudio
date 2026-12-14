@@ -7,6 +7,7 @@ import { styles } from "../styles/dressing.styles";
 type Props = {
   filtre: Filtre;
   nombrePieces: number;
+  nombreJamaisPortees: number;
   recherche: string;
   onChangeFiltre: (filtre: Filtre) => void;
   onChangeRecherche: (recherche: string) => void;
@@ -22,11 +23,17 @@ const FILTRES: { id: Filtre; titre: string }[] = [
 export function EnteteDressing({
   filtre,
   nombrePieces,
+  nombreJamaisPortees,
   recherche,
   onChangeFiltre,
   onChangeRecherche,
 }: Props) {
   const { couleurs, familles } = useTheme();
+  const sousTitre =
+    `${nombrePieces} pièce${nombrePieces > 1 ? "s" : ""}` +
+    (nombreJamaisPortees > 0
+      ? ` · ${nombreJamaisPortees} jamais portée${nombreJamaisPortees > 1 ? "s" : ""}`
+      : "");
 
   return (
     <View style={styles.entete}>
@@ -48,7 +55,7 @@ export function EnteteDressing({
             },
           ]}
         >
-          {nombrePieces} pièce(s)
+          {sousTitre}
         </Text>
       </View>
 

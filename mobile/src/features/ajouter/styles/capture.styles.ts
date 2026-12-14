@@ -49,23 +49,17 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
       fontFamily: familles.titre,
       fontSize: 21,
     },
-    badgeDetection: {
+
+    ligneDetection: {
       flexDirection: "row",
       alignItems: "center",
-      alignSelf: "flex-start",
-      gap: 5,
-      marginLeft: 20,
-      marginTop: 12,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 999,
-      backgroundColor: couleurs.boutonFond,
-      zIndex: 2,
+      gap: 6,
+      marginTop: 14,
     },
-    badgeDetectionTexte: {
-      color: couleurs.lime,
-      fontFamily: familles.corpsGras,
-      fontSize: 11,
+    texteDetection: {
+      color: couleurs.texteSecondaire,
+      fontFamily: familles.corpsMoyen,
+      fontSize: 13,
     },
     contenuPhoto: {
       position: "absolute",
@@ -75,7 +69,6 @@ export function creerStylesCapture(couleurs: Palette, familles: Familles) {
       left: 0,
       alignItems: "center",
       justifyContent: "center",
-      gap: 16,
     },
     instructionPhoto: {
       color: couleurs.texteSecondaire,

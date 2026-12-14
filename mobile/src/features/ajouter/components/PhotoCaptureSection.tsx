@@ -1,12 +1,6 @@
 import { useMemo } from "react";
 import { router } from "expo-router";
-import {
-  ArrowLeft,
-  Camera,
-  Check,
-  MediaImage,
-  Shirt,
-} from "iconoir-react-native";
+import { ArrowLeft, Camera, Check, MediaImage } from "iconoir-react-native";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 
 import type { CaptureVetementController } from "@/features/ajouter/hooks/useCaptureVetement";
@@ -50,12 +44,6 @@ export function PhotoCaptureSection({ capture }: Props) {
           />
         ) : (
           <View style={styles.contenuPhoto}>
-            <Shirt
-              width={44}
-              height={44}
-              color={couleurs.lien}
-              strokeWidth={1.8}
-            />
             <Text style={styles.instructionPhoto}>
               Capturer ou choisir une photo.
             </Text>
@@ -80,16 +68,6 @@ export function PhotoCaptureSection({ capture }: Props) {
             />
           </Pressable>
           <Text style={styles.titrePhoto}>Ajouter une pièce</Text>
-        </View>
-
-        <View style={styles.badgeDetection}>
-          <Check
-            width={13}
-            height={13}
-            color={couleurs.lime}
-            strokeWidth={1.8}
-          />
-          <Text style={styles.badgeDetectionTexte}>{libelleDetection}</Text>
         </View>
 
         {capture.scanEnCours && (
@@ -134,6 +112,11 @@ export function PhotoCaptureSection({ capture }: Props) {
             />
           </Pressable>
         </View>
+      </View>
+
+      <View style={styles.ligneDetection}>
+        <Check width={14} height={14} color={couleurs.lien} strokeWidth={2} />
+        <Text style={styles.texteDetection}>{libelleDetection}</Text>
       </View>
 
       {capture.scanEnCours && (

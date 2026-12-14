@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
-import { badgeUsage } from "@/features/dressing/utils/badgeUsage";
+import { BadgeUsage } from "@/components/ui/BadgeUsage";
+import { infoBadgeUsage } from "@/features/dressing/utils/badgeUsage";
 import type { Vetement } from "@/types/dressing";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/dressing.styles";
@@ -12,6 +13,7 @@ type Props = { vetement: Vetement };
 
 export function CarteVetement({ vetement }: Props) {
   const { couleurs, familles } = useTheme();
+  const usage = infoBadgeUsage(vetement);
 
   return (
     <Pressable
@@ -23,11 +25,7 @@ export function CarteVetement({ vetement }: Props) {
           params: { id: String(vetement.id) },
         })
       }
-      style={({ pressed }) => [
-        styles.carte,
-        { backgroundColor: couleurs.surface },
-        pressed && { opacity: 0.85 },
-      ]}
+      style={({ pressed }) => [styles.carte, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.zonePhoto, { backgroundColor: couleurs.sauge }]}>
         {vetement.photo_url ? (
@@ -38,52 +36,41 @@ export function CarteVetement({ vetement }: Props) {
           />
         ) : (
           <Text
-            style={{
-              color: couleurs.texteSecondaire,
-              fontFamily: familles.corps,
-            }}
+            style={[
+              styles.legendePhoto,
+              {
+                color: couleurs.texteSecondaire,
+                fontFamily: familles.corps,
+              },
+            ]}
           >
             Photo
           </Text>
         )}
+
+        <View style={styles.badgeSurPhoto}>
+          <BadgeUsage texte={usage.texte} accent={usage.accent} />
+        </View>
       </View>
 
       <Text
         numberOfLines={1}
-        style={{
-          color: couleurs.texte,
-          fontFamily: familles.corpsGras,
-          fontSize: 14,
-        }}
+        style={[
+          styles.nomVetement,
+          { color: couleurs.texte, fontFamily: familles.corpsGras },
+        ]}
       >
         {vetement.nom}
       </Text>
 
       <Text
         numberOfLines={1}
-        style={{
-          color: couleurs.texteSecondaire,
-          fontFamily: familles.corps,
-          fontSize: 12,
-        }}
-      >
-        {vetement.categorie?.nom ?? "Catégorie inconnue"}
-        {vetement.couleur_hex ? ` · ${vetement.couleur_hex}` : ""}
-      </Text>
-
-      <Text
         style={[
-          styles.badge,
-          {
-            backgroundColor: vetement.usage.jamais_porte
-              ? couleurs.lime
-              : couleurs.surface2,
-            color: couleurs.texte,
-            fontFamily: familles.corpsGras,
-          },
+          styles.categorieVetement,
+          { color: couleurs.texteSecondaire, fontFamily: familles.corps },
         ]}
       >
-        {badgeUsage(vetement)}
+        {vetement.categorie?.nom ?? "Catégorie inconnue"}
       </Text>
     </Pressable>
   );

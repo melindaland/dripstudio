@@ -1,10 +1,10 @@
-import { Image } from "expo-image";
 import { Pressable, Text, View } from "react-native";
+
+import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";
 
 import type { Proposition } from "@/types/accueil";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/accueil.styles";
-import { sourcePhoto } from "@/services/photo";
 
 type Props = {
   proposition: Proposition;
@@ -26,67 +26,54 @@ export function LookPropose({
   const { couleurs } = useTheme();
 
   return (
-    <View style={styles.contenuLook}>
-      <Text style={[styles.descriptionLook, { color: couleurs.texte }]}>
-        {proposition.contexte.description}. Look adapté à{" "}
-        {Math.round(proposition.contexte.temperature)}°.
-      </Text>
+    <>
+      <View style={styles.contenuLook}>
+        <Text style={[styles.descriptionLook, { color: couleurs.texte }]}>
+          {proposition.contexte.description}. Look adapté à{" "}
+          {Math.round(proposition.contexte.temperature)}°.
+        </Text>
 
-      <View style={styles.apercuPieces}>
-        {proposition.pieces.slice(0, 3).map((piece) => (
-          <View
-            key={piece.id}
+        <View style={styles.actionsLook}>
+          <Pressable
+            onPress={onRegenerer}
+            disabled={generationEnCours}
             style={[
-              styles.apercuPiece,
-              { backgroundColor: couleurs.surface },
+              styles.boutonLookSecondaire,
+              { borderColor: couleurs.texte },
             ]}
           >
-            {piece.photo_url ? (
-              <Image
-                source={sourcePhoto(piece.photo_url)}
-                contentFit="cover"
-                style={styles.imageApercu}
-              />
-            ) : (
-              <Text style={styles.texteApercu}>{piece.nom}</Text>
-            )}
-          </View>
-        ))}
-      </View>
+            <Text
+              style={[styles.texteBoutonSecondaire, { color: couleurs.texte }]}
+            >
+              Régénérer
+            </Text>
+          </Pressable>
 
-      <View style={styles.actionsLook}>
-        <Pressable
-          onPress={onRegenerer}
-          disabled={generationEnCours}
-          style={[
-            styles.boutonLookSecondaire,
-            { borderColor: couleurs.texte },
-          ]}
-        >
-          <Text
-            style={[
-              styles.texteBoutonSecondaire,
-              { color: couleurs.texte },
-            ]}
+          <Pressable
+            onPress={() => onEnregistrer(proposition)}
+            disabled={enregistrementEnCours || dejaEnregistre}
+            style={[styles.boutonLook, { backgroundColor: couleurs.texte }]}
           >
-            Régénérer
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => onEnregistrer(proposition)}
-          disabled={enregistrementEnCours || dejaEnregistre}
-          style={[styles.boutonLook, { backgroundColor: couleurs.texte }]}
-        >
-          <Text style={[styles.texteBouton, { color: couleurs.fond }]}>
-            {enregistrementEnCours
-              ? "Enregistrement…"
-              : dejaEnregistre
-                ? "Look enregistré"
-                : "Enregistrer"}
-          </Text>
-        </Pressable>
+            <Text style={[styles.texteBouton, { color: couleurs.fond }]}>
+              {enregistrementEnCours
+                ? "Enregistrement…"
+                : dejaEnregistre
+                  ? "Look enregistré"
+                  : "Enregistrer"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
-    </View>
+
+      {/**
+       * Le cadre garde la place et la taille de l'ancien apercu
+       * Fond clair sur la carte sauge, pour que les detourages ressortent
+       */}
+      <View
+        style={[styles.apercuTenue, { backgroundColor: couleurs.surface2 }]}
+      >
+        <MiseAPlatTenue pieces={proposition.pieces} hauteur="100%" />
+      </View>
+    </>
   );
 }
