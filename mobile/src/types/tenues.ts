@@ -5,12 +5,16 @@ export type PieceTenue = {
   nom: string;
   photo_url: string | null;
   categorie?: { nom: string; emplacement?: string } | null;
+  usage?: Vetement["usage"];
 };
 
 export type Tenue = {
   id: number;
   nom: string | null;
   est_favori: boolean;
+  enregistree_le?: string | null;
+  /** Absent quand l'API n'a pas compte les ports */
+  nb_ports?: number;
   contexte: {
     temperature: number | null;
     description: string | null;

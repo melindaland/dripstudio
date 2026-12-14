@@ -17,6 +17,11 @@ class TenueResource extends JsonResource
             'nom'         => $this->nom,
             'est_favori'  => $this->est_favori,
 
+            'enregistree_le' => $this->created_at?->toDateString(),
+
+            // Present seulement si le controleur a compte les ports
+            'nb_ports' => $this->whenCounted('ports'),
+
             // Contexte météo au moment de la génération
             'contexte' => [
                 'temperature' => $this->temperature_generation,

@@ -29,6 +29,7 @@ class TenueController extends Controller
     {
         $tenues = Tenue::query()
             ->with(['vetements.categorie', 'vetements.images'])
+            ->withCount('ports')
             ->when(
                 $request->boolean('favoris'),
                 fn($query) => $query->favorites()
@@ -46,6 +47,7 @@ class TenueController extends Controller
     {
         $piece = Tenue::query()
             ->with(['vetements.categorie', 'vetements.images'])
+            ->withCount('ports')
             ->findOrFail($tenue);
 
         return (new TenueResource($piece))->response();
@@ -67,7 +69,7 @@ class TenueController extends Controller
             'est_favori' => $donnees['est_favori'],
         ]);
 
-        $piece->load(['vetements.categorie', 'vetements.images']);
+        $piece->load(['vetements.categorie', 'vetements.images'])->loadCount('ports');
 
         return (new TenueResource($piece))->response();
     }

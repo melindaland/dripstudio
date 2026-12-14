@@ -1,14 +1,52 @@
 import { isAxiosError } from "axios";
 import { useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { BlocConseil } from "@/components/ui/BlocConseil";
+import { Bouton } from "@/components/ui/Bouton";
 import { ApercuTenue } from "@/features/tenues/components/ApercuTenue";
 import { EnteteDetailTenue } from "@/features/tenues/components/EnteteDetailTenue";
 import { EtatDetailTenue } from "@/features/tenues/components/EtatDetailTenue";
 import { useDetailTenue } from "@/features/tenues/hooks/useDetailTenue";
 import { useTheme } from "@/theme/useTheme";
+import type { Tenue } from "@/types/tenues";
 import { styles } from "./styles/detail-tenue.styles";
+
+function resume(tenue: Tenue): string | null {
+  const morceaux: string[] = [];
+
+  if (tenue.enregistree_le) {
+    const date = new Date(tenue.enregistree_le).toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+    });
+    morceaux.push(`Enregistrée le ${date}`);
+  }
+
+  if (tenue.nb_ports !== undefined) {
+    morceaux.push(
+      tenue.nb_ports === 0 ? "jamais portée" : `portée ${tenue.nb_ports} fois`,
+    );
+  }
+
+  return morceaux.length > 0 ? morceaux.join(" · ") : null;
+}
+
+/** Bloc conseil : met en avant les pieces qui sortent rarement */
+function conseil(tenue: Tenue): string {
+  const total = tenue.pieces.length;
+  const jamais = tenue.pieces.filter(
+    (piece) => piece.usage?.jamais_porte,
+  ).length;
+  const debut = `${total} pièce${total > 1 ? "s" : ""} déjà dans votre dressing.`;
+
+  if (jamais === 0) {
+    return debut;
+  }
+
+  return `${debut} ${jamais} n’${jamais > 1 ? "avaient" : "avait"} encore jamais été portée${jamais > 1 ? "s" : ""}.`;
+}
 
 export default function DetailTenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,6 +76,7 @@ export default function DetailTenueScreen() {
   }
 
   const tenue = tenueQuery.data;
+  const ligneResume = resume(tenue);
 
   return (
     <SafeAreaView
@@ -52,19 +91,36 @@ export default function DetailTenueScreen() {
 
       <ScrollView contentContainerStyle={styles.contenu}>
         <ApercuTenue tenue={tenue} />
-        <Pressable
-          onPress={() => porterMutation.mutate()}
-          disabled={porterMutation.isPending}
-          style={[styles.bouton, { backgroundColor: couleurs.texte }]}
-        >
+
+        {ligneResume ? (
           <Text
-            style={{ color: couleurs.fond, fontFamily: familles.corpsGras }}
+            style={{
+              color: couleurs.texteSecondaire,
+              fontFamily: familles.corps,
+            }}
           >
-            {porterMutation.isPending
-              ? "Enregistrement…"
-              : "La porter aujourd’hui"}
+            {ligneResume}
           </Text>
-        </Pressable>
+        ) : null}
+
+        <BlocConseil texte={conseil(tenue)} />
+
+        <Bouton
+          libelle="La porter aujourd’hui"
+          pleineLargeur
+          chargement={porterMutation.isPending}
+          onPress={() => porterMutation.mutate()}
+        />
+
+        <Bouton
+          libelle={
+            tenue.est_favori ? "Retirer des favoris" : "Ajouter aux favoris"
+          }
+          variante={tenue.est_favori ? "destructif" : "secondaire"}
+          pleineLargeur
+          chargement={favoriMutation.isPending}
+          onPress={() => favoriMutation.mutate(tenue)}
+        />
       </ScrollView>
     </SafeAreaView>
   );
