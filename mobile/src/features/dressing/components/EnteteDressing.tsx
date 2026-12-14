@@ -15,12 +15,12 @@ type Props = {
 
 const FILTRES: { id: Filtre; titre: string }[] = [
   { id: "tous", titre: "Tous" },
+  { id: "oubliees", titre: "Oubliées" },
   { id: "haut", titre: "Hauts" },
   { id: "bas", titre: "Bas" },
   { id: "pieds", titre: "Chaussures" },
   { id: "exterieur", titre: "Extérieur" },
   { id: "accessoire", titre: "Accessoires" },
-  { id: "oubliees", titre: "Oubliées" },
 ];
 
 export function EnteteDressing({
