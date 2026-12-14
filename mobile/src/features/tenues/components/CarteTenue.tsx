@@ -1,12 +1,11 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { HeartSolid } from "iconoir-react-native";
 import { Pressable, Text, View } from "react-native";
 
+import { MiseAPlatTenue } from "@/components/tenue/MiseAPlatTenue";
 import type { Tenue } from "@/types/tenues";
 import { useTheme } from "@/theme/useTheme";
 import { styles } from "../styles/tenues.styles";
-import { sourcePhoto } from "@/services/photo";
 
 type Props = { tenue: Tenue };
 
@@ -33,22 +32,8 @@ export function CarteTenue({ tenue }: Props) {
       <View
         style={[styles.photoZone, { backgroundColor: couleurs.sauge }]}
       >
-        {tenue.pieces[0]?.photo_url ? (
-          <Image
-            source={sourcePhoto(tenue.pieces[0].photo_url)}
-            contentFit="cover"
-            style={styles.photo}
-          />
-        ) : (
-          <Text
-            style={{
-              color: couleurs.texteSecondaire,
-              fontFamily: familles.corps,
-            }}
-          >
-            Aperçu
-          </Text>
-        )}
+        {/* Vignette superposee : toute la tenue, pas seulement la premiere piece */}
+        <MiseAPlatTenue pieces={tenue.pieces} hauteur="100%" />
         {tenue.est_favori && (
           <HeartSolid width={18} height={18} color={couleurs.lime} strokeWidth={1.8} style={styles.coeur} />
         )}
