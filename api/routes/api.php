@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
  * Toutes les routes de ce fichier sont prefixees par /api
  */
 
-// ══════════════════ Public ══════════════════
+// Public
 
 /**
  * Route de diagnostic, pour verifier depuis le telephone qu il joint
@@ -41,7 +41,7 @@ Route::get('/ping', fn() => [
 Route::post('/inscription', [AuthController::class, 'inscrire'])->middleware('throttle:10,1');
 Route::post('/connexion', [AuthController::class, 'connecter'])->middleware('throttle:5,1');
 
-// ══════════════════ Connexion requise ══════════════════
+// Connexion requise
 
 /**
  * Tout le reste exige un jeton Sanctum valide
@@ -67,7 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/tenues/{tenue}/favori', [TenueController::class, 'favori']);
     Route::post('/tenues/{tenue}/porter', [TenueController::class, 'porter']);
 
-    Route::post('/vetements/analyser', [VetementController::class, 'analyser']);
+    Route::post('/vetements/analyser', [VetementController::class, 'analyser'])->middleware('throttle:10,1');
     Route::get('/vetements',  [VetementController::class, 'index']);
     Route::post('/vetements', [VetementController::class, 'store']);
     Route::get('/vetements/{vetement}', [VetementController::class, 'show']);
