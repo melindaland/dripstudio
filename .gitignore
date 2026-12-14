@@ -22,14 +22,15 @@
 /api/public/hot
 /api/storage/*.key
 # Photos de vêtements envoyées depuis le téléphone : jamais dans Git
-/api/storage/app/public/vetements/
-/api/storage/app/public/detourees/
+# Elles sont sur le disque privé, que l'API sert via /api/images/{id}
+/api/storage/app/private/vetements/
+/api/storage/app/private/detourees/
+/api/storage/app/private/detourages-temp/
 
 # App mobile Expo
 /mobile/node_modules/
 /mobile/.expo/
 /mobile/dist/
-/mobile/web-build/
 /mobile/.env
 /mobile/.env.local
 # Dossiers natifs : régénérés par `expo prebuild`, jamais versionnés

@@ -64,8 +64,10 @@ DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=8889
 DB_DATABASE=dripstudio
-DB_USERNAME=root
-DB_PASSWORD=root
+DB_USERNAME=web-user
+DB_PASSWORD=
+DB_ADMIN_USERNAME=dripstudio_admin
+DB_ADMIN_PASSWORD=
 ```
 
 Puis créer le schéma et les données de référence :
