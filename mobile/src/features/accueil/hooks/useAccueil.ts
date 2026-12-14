@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import * as Location from "expo-location";
 import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
@@ -235,8 +236,21 @@ export function useAccueil() {
    */
   const port = useMutation({
     mutationFn: async (look: LookDuJour) => {
-      const tenueId = look.tenueId ?? (await enregistrerTenue(look));
-      await api.post(`/tenues/${tenueId}/porter`, {});
+      let tenueId = look.tenueId ?? (await enregistrerTenue(look));
+
+      try {
+        await api.post(`/tenues/${tenueId}/porter`, {});
+      } catch (erreur) {
+        // La tenue memorisee a pu etre supprimee depuis l onglet Tenues :
+        // on la reenregistre avant de noter le port
+        if (isAxiosError(erreur) && erreur.response?.status === 404) {
+          tenueId = await enregistrerTenue(look);
+          await api.post(`/tenues/${tenueId}/porter`, {});
+        } else {
+          throw erreur;
+        }
+      }
+
       return { ...look, enregistre: true, tenueId, porte: true };
     },
     onSuccess: async (look) => {

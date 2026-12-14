@@ -52,7 +52,13 @@ export default function DetailTenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { couleurs, familles } = useTheme();
   const margeBas = useMargeBas();
-  const { tenueQuery, favoriMutation, porterMutation } = useDetailTenue(id);
+  const {
+    tenueQuery,
+    favoriMutation,
+    porterMutation,
+    suppressionMutation,
+    demanderSuppression,
+  } = useDetailTenue(id);
 
   if (tenueQuery.isLoading) {
     return <EtatDetailTenue mode="chargement" />;
@@ -113,14 +119,13 @@ export default function DetailTenueScreen() {
           onPress={() => porterMutation.mutate()}
         />
 
+        {/* Le favori se bascule avec le coeur de l en-tete, pas avec un bouton */}
         <Bouton
-          libelle={
-            tenue.est_favori ? "Retirer des favoris" : "Ajouter aux favoris"
-          }
-          variante={tenue.est_favori ? "destructif" : "secondaire"}
+          libelle="Supprimer cette tenue"
+          variante="destructif"
           pleineLargeur
-          chargement={favoriMutation.isPending}
-          onPress={() => favoriMutation.mutate(tenue)}
+          chargement={suppressionMutation.isPending}
+          onPress={() => demanderSuppression(tenue.nom || "Tenue enregistrée")}
         />
       </ScrollView>
     </SafeAreaView>

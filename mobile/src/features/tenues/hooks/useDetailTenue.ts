@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { Alert } from "react-native";
 
 import { api } from "@/services/api";
@@ -45,5 +46,49 @@ export function useDetailTenue(id: string) {
       Alert.alert("Action impossible", "Réessayez dans un instant."),
   });
 
-  return { tenueQuery, favoriMutation, porterMutation };
+  /**
+   * Suppression de la tenue
+   *
+   * Suppression douce cote API : les pieces restent dans le dressing
+   */
+  const suppressionMutation = useMutation({
+    mutationFn: async () => {
+      await api.delete(`/tenues/${id}`);
+    },
+    onSuccess: () => {
+      router.back();
+      queryClient.removeQueries({ queryKey: ["tenue", id] });
+      void queryClient.invalidateQueries({ queryKey: ["tenues"] });
+      // Le look du jour peut etre cette tenue : il redevient non enregistre
+      void queryClient.invalidateQueries({ queryKey: ["look-du-jour"] });
+    },
+    onError: () =>
+      Alert.alert("Suppression impossible", "Réessayez dans un instant."),
+  });
+
+  /**
+   * Confirmation avant suppression : l application ne propose pas d annulation
+   */
+  function demanderSuppression(titre: string) {
+    Alert.alert(
+      "Supprimer cette tenue ?",
+      `« ${titre} » disparaîtra de vos tenues enregistrées. Les pièces restent dans votre dressing.`,
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: () => suppressionMutation.mutate(),
+        },
+      ],
+    );
+  }
+
+  return {
+    tenueQuery,
+    favoriMutation,
+    porterMutation,
+    suppressionMutation,
+    demanderSuppression,
+  };
 }
