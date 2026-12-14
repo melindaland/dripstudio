@@ -138,8 +138,6 @@ class DetourageService
      * pieces cadrees differemment paraitraient alors de tailles tres
      * differentes une fois posees cote a cote dans une tenue
      *
-     * imagecropauto fait ce travail nativement, donc bien plus vite
-     * qu un parcours de pixels en PHP
      */
     private function recadrer(string $png): ?string
     {
@@ -149,7 +147,8 @@ class DetourageService
             return null;
         }
 
-        $recadree = @imagecropauto($image, IMG_CROP_TRANSPARENT);
+        $cadre = $this->cadreEncre($image);
+        $recadree = $cadre === null ? false : @imagecrop($image, $cadre);
         imagedestroy($image);
 
         if ($recadree === false) {
@@ -168,6 +167,59 @@ class DetourageService
         imagedestroy($recadree);
 
         return $binaire;
+    }
+
+    /**
+     * Rectangle occupe par le vetement, marges transparentes exclues
+     *
+     * imagecropauto ne recadre pas les PNG de rembg : leurs bords ne
+     * sont pas parfaitement transparents. On cherche donc les pixels
+     * nettement opaques, en sautant quelques pixels a chaque pas pour
+     * rester rapide
+     *
+     * @return array{x: int, y: int, width: int, height: int}|null
+     */
+    private function cadreEncre(\GdImage $image): ?array
+    {
+        $largeur = imagesx($image);
+        $hauteur = imagesy($image);
+        $pas = max(1, intdiv(max($largeur, $hauteur), 256));
+
+        $minX = $largeur;
+        $minY = $hauteur;
+        $maxX = -1;
+        $maxY = -1;
+
+        for ($y = 0; $y < $hauteur; $y += $pas) {
+            for ($x = 0; $x < $largeur; $x += $pas) {
+                // Pour GD, 127 est transparent et 0 opaque
+                $alpha = (imagecolorat($image, $x, $y) >> 24) & 0x7F;
+
+                if ($alpha < 112) {
+                    $minX = min($minX, $x);
+                    $maxX = max($maxX, $x);
+                    $minY = min($minY, $y);
+                    $maxY = max($maxY, $y);
+                }
+            }
+        }
+
+        if ($maxX < 0) {
+            return null;
+        }
+
+        // Un pas de marge, pour ne pas rogner le bord du vetement
+        $minX = max(0, $minX - $pas);
+        $minY = max(0, $minY - $pas);
+        $maxX = min($largeur - 1, $maxX + $pas);
+        $maxY = min($hauteur - 1, $maxY + $pas);
+
+        return [
+            'x' => $minX,
+            'y' => $minY,
+            'width' => $maxX - $minX + 1,
+            'height' => $maxY - $minY + 1,
+        ];
     }
 
     // 4. Vérifier le résultat

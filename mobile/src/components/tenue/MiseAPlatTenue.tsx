@@ -31,19 +31,19 @@ type Case = {
  */
 const GABARITS: Record<number, Record<string, Case>> = {
   2: {
-    haut: { gauche: 16, haut: 2, largeur: 68, hauteur: 60, angle: 4 },
-    pieds: { gauche: 26, haut: 66, largeur: 50, hauteur: 28, angle: 6 },
+    haut: { gauche: 8, haut: 2, largeur: 76, hauteur: 64, angle: 6 },
+    pieds: { gauche: 36, haut: 62, largeur: 54, hauteur: 34, angle: 10 },
   },
   3: {
-    haut: { gauche: 20, haut: 0, largeur: 60, hauteur: 46, angle: 4 },
-    bas: { gauche: 22, haut: 38, largeur: 56, hauteur: 44, angle: -3 },
-    pieds: { gauche: 26, haut: 74, largeur: 50, hauteur: 24, angle: 6 },
+    haut: { gauche: 10, haut: 0, largeur: 66, hauteur: 52, angle: 6 },
+    bas: { gauche: 20, haut: 34, largeur: 54, hauteur: 56, angle: -4 },
+    pieds: { gauche: 46, haut: 66, largeur: 48, hauteur: 30, angle: 10 },
   },
   4: {
-    exterieur: { gauche: 10, haut: 0, largeur: 58, hauteur: 46, angle: -5 },
-    haut: { gauche: 32, haut: 6, largeur: 60, hauteur: 44, angle: 4 },
-    bas: { gauche: 22, haut: 40, largeur: 56, hauteur: 44, angle: -3 },
-    pieds: { gauche: 26, haut: 74, largeur: 50, hauteur: 24, angle: 6 },
+    exterieur: { gauche: 4, haut: 2, largeur: 56, hauteur: 52, angle: -6 },
+    haut: { gauche: 38, haut: 8, largeur: 54, hauteur: 48, angle: 6 },
+    bas: { gauche: 10, haut: 42, largeur: 50, hauteur: 52, angle: -4 },
+    pieds: { gauche: 46, haut: 64, largeur: 46, hauteur: 30, angle: 10 },
   },
 };
 
